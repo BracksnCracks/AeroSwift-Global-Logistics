@@ -54,12 +54,6 @@
       transform-origin: center;
       animation: radarPulse 2.2s cubic-bezier(0.24, 0, 0.38, 1) infinite;
     }
-    @keyframes dashFlow {
-      to { stroke-dashoffset: -24; }
-    }
-    .flight-path-active {
-      animation: dashFlow 1s linear infinite;
-    }
     /* Custom range slider styling */
     input[type="range"] {
       -webkit-appearance: none;
@@ -103,7 +97,7 @@
   <!-- Toast Notification Banner -->
   <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
 
-  <!-- Top Utility Bar -->
+  <!-- Top Utility Bar with Live Clock -->
   <div class="bg-navy-950 text-slate-300 text-xs border-b border-white/10">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2 flex flex-wrap items-center justify-between gap-2">
       <div class="flex items-center gap-4">
@@ -115,12 +109,10 @@
         <span class="hidden md:inline">Fuel Surcharge Index: 14.5%</span>
       </div>
       <div class="flex items-center gap-4">
+        <span id="live-utility-clock" class="font-mono text-[11px] text-slate-300"></span>
+        <span class="text-slate-600">|</span>
         <button onclick="openWaybillModal()" class="hover:text-white transition flex items-center gap-1">
           <i data-lucide="printer" class="w-3.5 h-3.5 text-brand-orange"></i> Print Waybill
-        </button>
-        <span class="text-slate-600">|</span>
-        <button onclick="resetDemoData()" class="hover:text-amber-400 transition" title="Reset LocalStorage demo shipments">
-          Reset Demo Data
         </button>
       </div>
     </div>
@@ -128,7 +120,7 @@
 
   <!-- Main Sticky Navigation -->
   <header class="sticky top-0 z-40 bg-navy-900/95 backdrop-blur-md border-b border-white/10 shadow-lg">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-18 py-3.5 flex items-center justify-between">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5 flex items-center justify-between">
       <!-- Brand Logo -->
       <a href="#" class="flex items-center gap-3 group">
         <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-brand-orange to-amber-500 flex items-center justify-center shadow-lg shadow-brand-orange/30 group-hover:scale-105 transition">
@@ -167,7 +159,7 @@
   </header>
 
   <!-- HERO & INTERACTIVE LIVE TRACKER SECTION -->
-  <section id="tracker-section" class="bg-navy-900 bg-grid-slate text-white pt-8 pb-16 border-b border-slate-800">
+  <section id="tracker-section" class="bg-navy-900 bg-grid-slate text-white pt-10 pb-16 border-b border-slate-800">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
 
       <!-- Hero Search Header -->
@@ -180,19 +172,19 @@
           Track Your Global Shipment <span class="text-transparent bg-clip-text bg-gradient-to-r from-brand-orange to-amber-400">In Real Time</span>
         </h1>
         <p class="text-slate-300 text-sm sm:text-base">
-          Enter your AeroSwift waybill number below to inspect live flight trajectory, customs clearance scans, and estimated delivery telemetry.
+          Enter your AeroSwift waybill tracking number below to inspect live flight trajectory, customs clearance scans, and scheduled delivery telemetry.
         </p>
       </div>
 
-      <!-- Tracking Search Box -->
-      <div class="max-w-3xl mx-auto mb-10">
+      <!-- Tracking Search Box (Clean Landing View — No Sample Buttons/Pills) -->
+      <div class="max-w-3xl mx-auto mb-8">
         <form id="tracking-form" class="flex flex-col sm:flex-row gap-3 bg-navy-800/90 p-2.5 rounded-2xl border border-white/15 shadow-2xl">
           <div class="relative flex-1 flex items-center">
             <i data-lucide="search" class="w-5 h-5 text-slate-400 absolute left-4"></i>
             <input
               type="text"
               id="tracking-input"
-              placeholder="Enter Tracking ID (e.g. ASW-884920-NYRO)"
+              placeholder="Enter tracking number..."
               class="w-full bg-navy-950/80 text-white placeholder-slate-400 font-mono text-sm sm:text-base pl-12 pr-4 py-3.5 rounded-xl border border-white/10 focus:outline-none focus:border-brand-orange uppercase"
               required
             />
@@ -201,22 +193,14 @@
             type="submit"
             class="bg-brand-orange hover:bg-brand-darkOrange text-white font-bold px-7 py-3.5 rounded-xl transition shadow-lg shadow-brand-orange/30 flex items-center justify-center gap-2 shrink-0"
           >
-            <span>Track Package</span>
+            <span>Track Parcel</span>
             <i data-lucide="arrow-right" class="w-4 h-4"></i>
           </button>
         </form>
-
-        <!-- Quick-Select Sample Tracking Pills -->
-        <div class="mt-3.5 flex flex-wrap items-center justify-center gap-2 text-xs">
-          <span class="text-slate-400 font-medium">Sample Waybills:</span>
-          <div id="sample-pills-container" class="flex flex-wrap items-center justify-center gap-2">
-            <!-- Dynamically populated by JS -->
-          </div>
-        </div>
       </div>
 
-      <!-- LIVE TELEMETRY & ANIMATED ROUTE DASHBOARD -->
-      <div id="tracker-dashboard" class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+      <!-- LIVE TELEMETRY & ANIMATED ROUTE DASHBOARD (Hidden until tracking number is submitted) -->
+      <div id="tracker-dashboard" class="hidden grid-cols-1 lg:grid-cols-12 gap-6 items-stretch scroll-mt-24 pt-2">
 
         <!-- Left 7 Cols: Interactive World Route Map Visualizer -->
         <div class="lg:col-span-7 bg-navy-950 rounded-2xl border border-white/15 shadow-2xl overflow-hidden flex flex-col justify-between">
@@ -224,7 +208,7 @@
           <div class="px-5 py-4 bg-navy-800/70 border-b border-white/10 flex flex-wrap items-center justify-between gap-3">
             <div>
               <div class="flex items-center gap-2">
-                <span id="view-tracking-id" class="font-mono font-bold text-base sm:text-lg text-white">ASW-884920-NYRO</span>
+                <span id="view-tracking-id" class="font-mono font-bold text-base sm:text-lg text-white"></span>
                 <span id="view-status-badge" class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-amber-500/20 text-amber-300 border border-amber-500/30">
                   In Transit
                 </span>
@@ -264,12 +248,12 @@
               <g stroke="#1e293b" stroke-width="0.75" stroke-dasharray="4 4">
                 <line x1="0" y1="104" x2="1000" y2="104" />
                 <line x1="0" y1="208" x2="1000" y2="208" />
-                <line x1="0" y1="260" x2="1000" y2="260" stroke="#334155" /> <!-- Equator -->
+                <line x1="0" y1="260" x2="1000" y2="260" stroke="#334155" />
                 <line x1="0" y1="312" x2="1000" y2="312" />
                 <line x1="0" y1="416" x2="1000" y2="416" />
                 <line x1="200" y1="0" x2="200" y2="520" />
                 <line x1="400" y1="0" x2="400" y2="520" />
-                <line x1="500" y1="0" x2="500" y2="520" stroke="#334155" /> <!-- Prime Meridian -->
+                <line x1="500" y1="0" x2="500" y2="520" stroke="#334155" />
                 <line x1="600" y1="0" x2="600" y2="520" />
                 <line x1="800" y1="0" x2="800" y2="520" />
               </g>
@@ -322,12 +306,9 @@
 
               <!-- Moving Courier Vehicle / Aircraft Group -->
               <g id="courier-vehicle" transform="translate(0,0)">
-                <!-- Radar Pulse Ring -->
                 <circle class="radar-ring" cx="0" cy="0" r="12" fill="rgba(255, 90, 31, 0.35)" stroke="#ff5a1f" stroke-width="1.5" />
-                <!-- Aircraft / Courier Icon -->
                 <g id="vehicle-rotator">
                   <circle cx="0" cy="0" r="11" fill="#ff5a1f" stroke="#ffffff" stroke-width="2" />
-                  <!-- Crisp Plane Silhouette pointing right (0 deg) -->
                   <path d="M -5,-1.5 L 1,-1.5 L 4,-6 L 6,-6 L 4,-1.5 L 7,-1.5 L 8.5,-3 L 9.5,-3 L 8.5,0 L 9.5,3 L 8.5,3 L 7,1.5 L 4,1.5 L 6,6 L 4,6 L 1,1.5 L -5,1.5 Z" fill="#ffffff" />
                 </g>
               </g>
@@ -342,16 +323,16 @@
                 </div>
                 <div class="hidden sm:block">
                   <span class="text-slate-400 block text-[9px]">ALTITUDE / MODE</span>
-                  <span id="hud-altitude" class="text-amber-300 font-semibold">36,000 ft • B777F Cargo</span>
+                  <span id="hud-altitude" class="text-amber-300 font-semibold">37,000 ft • B777F Cargo</span>
                 </div>
                 <div>
                   <span class="text-slate-400 block text-[9px]">GROUND SPEED</span>
-                  <span id="hud-speed" class="text-emerald-400 font-semibold">885 km/h</span>
+                  <span id="hud-speed" class="text-emerald-400 font-semibold">892 km/h</span>
                 </div>
               </div>
               <div class="text-right">
                 <span class="text-slate-400 block text-[9px]">JOURNEY PROGRESS</span>
-                <span id="hud-percent" class="text-white font-bold text-xs">68%</span>
+                <span id="hud-percent" class="text-white font-bold text-xs">42%</span>
               </div>
             </div>
           </div>
@@ -363,7 +344,7 @@
                 id="btn-play-pause"
                 onclick="togglePlayback()"
                 class="w-9 h-9 rounded-lg bg-brand-orange hover:bg-brand-darkOrange text-white flex items-center justify-center transition shadow"
-                title="Play / Pause Route Simulation"
+                title="Play / Pause Route Tracking"
               >
                 <i id="play-pause-icon" data-lucide="pause" class="w-4 h-4"></i>
               </button>
@@ -384,7 +365,7 @@
                 min="0"
                 max="100"
                 step="0.5"
-                value="68"
+                value="42"
                 class="w-full"
                 oninput="scrubProgress(this.value)"
               />
@@ -393,23 +374,24 @@
           </div>
         </div>
 
-        <!-- Right 5 Cols: Shipment Details & Checkpoint Timeline -->
+        <!-- Right 5 Cols: Shipment Details & Dynamic Checkpoint Timeline -->
         <div class="lg:col-span-5 bg-white text-slate-900 rounded-2xl border border-slate-200 shadow-2xl overflow-hidden flex flex-col justify-between">
           <div>
-            <!-- Delivery ETA Banner -->
+            <!-- Delivery ETA Banner (Dynamic +4 Days) -->
             <div class="bg-gradient-to-r from-navy-800 to-navy-900 text-white p-5 border-b border-slate-200">
               <div class="flex items-start justify-between gap-2">
                 <div>
-                  <span class="text-[11px] uppercase tracking-wider text-amber-400 font-bold">Scheduled Delivery</span>
-                  <h2 id="view-eta" class="text-xl sm:text-2xl font-extrabold mt-0.5">Tomorrow by 14:30</h2>
+                  <span class="text-[11px] uppercase tracking-wider text-amber-400 font-bold">Scheduled Delivery (4-Day Express)</span>
+                  <h2 id="view-eta" class="text-lg sm:text-xl font-extrabold mt-0.5 leading-snug"></h2>
                   <p id="view-service" class="text-xs text-slate-300 mt-1 flex items-center gap-1.5">
                     <i data-lucide="zap" class="w-3.5 h-3.5 text-brand-orange"></i>
                     <span>International Priority Express</span>
                   </p>
                 </div>
-                <div class="bg-white/10 border border-white/15 rounded-xl px-3 py-2 text-right">
+                <div class="bg-white/10 border border-white/15 rounded-xl px-3 py-2 text-right shrink-0">
                   <span class="block text-[10px] text-slate-300 uppercase">Pieces / Weight</span>
                   <span id="view-weight" class="font-mono font-bold text-sm text-white">1 pc • 4.8 kg</span>
+                  <span id="view-price" class="block font-mono text-[11px] text-amber-300 font-semibold mt-0.5">$138.40 USD</span>
                 </div>
               </div>
             </div>
@@ -418,7 +400,7 @@
             <div class="grid grid-cols-2 divide-x divide-slate-200 bg-slate-50 border-b border-slate-200 text-xs">
               <div class="p-3.5">
                 <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400 block">From (Origin)</span>
-                <span id="view-origin-city" class="font-bold text-slate-900 text-sm block mt-0.5">New York, NY, USA</span>
+                <span id="view-origin-city" class="font-bold text-slate-900 text-sm block mt-0.5">New York, USA</span>
                 <span id="view-origin-facility" class="text-slate-500 text-[11px]">JFK International Air Hub</span>
               </div>
               <div class="p-3.5">
@@ -446,7 +428,7 @@
               <i data-lucide="shield-check" class="w-4 h-4 text-emerald-600"></i>
               Customs Electronic Pre-Clearance Verified
             </span>
-            <span id="view-packaging-type" class="font-medium text-slate-800">Medium Box</span>
+            <span id="view-packaging-type" class="font-medium text-slate-800">Medium Courier Box</span>
           </div>
         </div>
 
@@ -461,7 +443,7 @@
         <span class="text-xs font-bold uppercase tracking-wider text-brand-orange">Instant Freight & Express Pricing</span>
         <h2 class="text-3xl font-extrabold text-navy-900 mt-1">Calculate Shipping Rates & Book</h2>
         <p class="text-slate-600 text-sm mt-2">
-          Get real-time volumetric & actual weight quotes across global lanes. Book any quote directly to generate a live trackable waybill on the interactive map above.
+          Get real-time volumetric & actual weight quotes across global lanes. Book any quote directly to generate a trackable waybill on the interactive map above.
         </p>
       </div>
 
@@ -473,15 +455,11 @@
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
                 <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">Origin Hub / City</label>
-                <select id="calc-origin" class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3.5 py-2.5 text-sm font-medium text-slate-900 focus:border-brand-orange focus:outline-none">
-                  <!-- Populated by JS -->
-                </select>
+                <select id="calc-origin" class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3.5 py-2.5 text-sm font-medium text-slate-900 focus:border-brand-orange focus:outline-none"></select>
               </div>
               <div>
                 <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">Destination Hub / City</label>
-                <select id="calc-dest" class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3.5 py-2.5 text-sm font-medium text-slate-900 focus:border-brand-orange focus:outline-none">
-                  <!-- Populated by JS -->
-                </select>
+                <select id="calc-dest" class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3.5 py-2.5 text-sm font-medium text-slate-900 focus:border-brand-orange focus:outline-none"></select>
               </div>
             </div>
 
@@ -551,9 +529,7 @@
             <span>All duties & fuel surcharges itemized</span>
           </div>
 
-          <div id="rates-results-container" class="space-y-4">
-            <!-- Dynamically populated 3 rate tier cards -->
-          </div>
+          <div id="rates-results-container" class="space-y-4"></div>
         </div>
       </div>
     </div>
@@ -582,7 +558,6 @@
         <div class="group rounded-2xl border border-slate-200 bg-slate-50/70 hover:bg-white hover:shadow-xl hover:border-brand-orange/40 transition p-5 flex flex-col justify-between">
           <div>
             <div class="h-36 rounded-xl bg-gradient-to-br from-navy-900 to-navy-800 flex items-center justify-center mb-4 relative overflow-hidden">
-              <!-- Isometric SVG Illustration -->
               <svg viewBox="0 0 160 110" class="w-36 h-24 drop-shadow-lg group-hover:scale-105 transition">
                 <polygon points="30,30 120,20 135,80 45,90" fill="#f8fafc" stroke="#cbd5e1" stroke-width="2"/>
                 <polygon points="30,30 120,20 80,55" fill="#e2e8f0" stroke="#94a3b8" stroke-width="1.5"/>
@@ -608,15 +583,10 @@
         <div class="group rounded-2xl border border-slate-200 bg-slate-50/70 hover:bg-white hover:shadow-xl hover:border-brand-orange/40 transition p-5 flex flex-col justify-between">
           <div>
             <div class="h-36 rounded-xl bg-gradient-to-br from-navy-900 to-navy-800 flex items-center justify-center mb-4 relative overflow-hidden">
-              <!-- Isometric 3D Box SVG -->
               <svg viewBox="0 0 160 110" class="w-36 h-24 drop-shadow-lg group-hover:scale-105 transition">
-                <!-- Top -->
                 <polygon points="80,18 130,38 80,58 30,38" fill="#fbbf24" />
-                <!-- Left -->
                 <polygon points="30,38 80,58 80,96 30,76" fill="#d97706" />
-                <!-- Right -->
                 <polygon points="80,58 130,38 130,76 80,96" fill="#b45309" />
-                <!-- Tape Strip -->
                 <polygon points="55,28 105,48 98,51 48,31" fill="#ff5a1f" />
               </svg>
               <span class="absolute top-2.5 right-2.5 bg-white/10 text-white text-[10px] font-mono px-2 py-0.5 rounded-full">$2.50 / unit</span>
@@ -639,7 +609,6 @@
         <div class="group rounded-2xl border border-slate-200 bg-slate-50/70 hover:bg-white hover:shadow-xl hover:border-brand-orange/40 transition p-5 flex flex-col justify-between">
           <div>
             <div class="h-36 rounded-xl bg-gradient-to-br from-navy-900 to-navy-800 flex items-center justify-center mb-4 relative overflow-hidden">
-              <!-- Isometric Thermal Cooler SVG -->
               <svg viewBox="0 0 160 110" class="w-36 h-24 drop-shadow-lg group-hover:scale-105 transition">
                 <polygon points="80,16 134,38 80,60 26,38" fill="#e0f2fe" />
                 <polygon points="26,38 80,60 80,96 26,74" fill="#7dd3fc" />
@@ -667,12 +636,10 @@
         <div class="group rounded-2xl border border-slate-200 bg-slate-50/70 hover:bg-white hover:shadow-xl hover:border-brand-orange/40 transition p-5 flex flex-col justify-between">
           <div>
             <div class="h-36 rounded-xl bg-gradient-to-br from-navy-900 to-navy-800 flex items-center justify-center mb-4 relative overflow-hidden">
-              <!-- Isometric Wooden Pallet Crate SVG -->
               <svg viewBox="0 0 160 110" class="w-36 h-24 drop-shadow-lg group-hover:scale-105 transition">
                 <polygon points="80,14 138,36 80,58 22,36" fill="#fde68a" />
                 <polygon points="22,36 80,58 80,92 22,70" fill="#d97706" />
                 <polygon points="80,58 138,36 138,70 80,92" fill="#92400e" />
-                <!-- Pallet slats -->
                 <polygon points="22,74 80,96 138,74 138,80 80,102 22,80" fill="#451a03" />
               </svg>
               <span class="absolute top-2.5 right-2.5 bg-white/10 text-white text-[10px] font-mono px-2 py-0.5 rounded-full">$24.00 / crate</span>
@@ -703,11 +670,11 @@
         </div>
         <div>
           <span class="text-white font-extrabold tracking-tight">AEROSWIFT GLOBAL LOGISTICS</span>
-          <p class="text-xs text-slate-500">Static Single-File Edition • Ready for GitHub Pages Deployment</p>
+          <p class="text-xs text-slate-500">International Air Express, Customs Clearance & Global Freight Network</p>
         </div>
       </div>
       <div class="text-xs text-slate-500 text-center md:text-right">
-        <p>© 2026 AeroSwift Express Corp. All international waybills & telemetry simulated for demonstration.</p>
+        <p>© 2026 AeroSwift Express Corp. All Rights Reserved.</p>
       </div>
     </div>
   </footer>
@@ -719,7 +686,7 @@
       <div class="bg-navy-900 text-white px-5 py-3.5 flex items-center justify-between">
         <div class="flex items-center gap-2">
           <i data-lucide="tag" class="w-4 h-4 text-brand-orange"></i>
-          <span class="font-bold text-sm">4" × 6" Thermal Air Waybill Preview</span>
+          <span class="font-bold text-sm">4" × 6" Thermal Air Waybill</span>
         </div>
         <button onclick="closeWaybillModal()" class="text-slate-400 hover:text-white transition">
           <i data-lucide="x" class="w-5 h-5"></i>
@@ -741,30 +708,35 @@
             </div>
           </div>
 
+          <!-- Issue Date & Scheduled Delivery Strip -->
+          <div class="flex items-center justify-between text-[10px] border-b border-black pb-1.5">
+            <span id="wb-issued">ISSUED: --</span>
+            <span id="wb-delivery" class="font-bold">EST. DELIVERY: --</span>
+          </div>
+
           <!-- From / To Addresses -->
           <div class="grid grid-cols-2 gap-3 border-b border-black pb-3 text-[11px]">
             <div>
               <span class="font-bold underline block">FROM (SHIPPER):</span>
-              <p id="wb-origin-name" class="font-bold mt-0.5">New York, NY, USA</p>
-              <p id="wb-origin-hub">JFK Cargo Terminal 4</p>
+              <p id="wb-origin-name" class="font-bold mt-0.5">New York, USA</p>
+              <p id="wb-origin-hub">JFK International Air Hub</p>
             </div>
             <div>
               <span class="font-bold underline block">TO (CONSIGNEE):</span>
               <p id="wb-dest-name" class="font-bold mt-0.5">Bucharest, Romania</p>
-              <p id="wb-dest-hub">Otopeni Express Hub</p>
+              <p id="wb-dest-hub">Henri Coandă Otopeni Hub</p>
             </div>
           </div>
 
           <!-- Service Tier Banner -->
           <div class="bg-black text-white px-3 py-1.5 flex items-center justify-between font-bold">
-            <span id="wb-service">PRIORITY EXPRESS</span>
+            <span id="wb-service">INTERNATIONAL PRIORITY EXPRESS</span>
             <span id="wb-dims">38×28×15 CM</span>
           </div>
 
           <!-- Crisp Vector Barcode & QR Code -->
           <div class="pt-2 flex items-center justify-between gap-4">
             <div class="flex-1">
-              <!-- High-contrast SVG Barcode -->
               <svg viewBox="0 0 220 55" class="w-full h-14">
                 <g fill="#000000">
                   <rect x="4" y="2" width="3" height="48"/><rect x="10" y="2" width="1" height="48"/><rect x="14" y="2" width="4" height="48"/>
@@ -781,7 +753,7 @@
                   <rect x="209" y="2" width="4" height="48"/>
                 </g>
               </svg>
-              <div id="wb-tracking" class="text-center font-bold tracking-widest text-sm mt-1">ASW-884920-NYRO</div>
+              <div id="wb-tracking" class="text-center font-bold tracking-widest text-sm mt-1">ASW-NY-OTP</div>
             </div>
 
             <!-- Vector QR Matrix -->
@@ -804,10 +776,10 @@
     </div>
   </div>
 
-  <!-- APPLICATION LOGIC (Self-Contained JavaScript) -->
+  <!-- APPLICATION LOGIC -->
   <script>
     // =========================================================================
-    // 1. GLOBAL HUB DATABASE (SVG Map Coordinates + Real Latitude/Longitude)
+    // 1. GLOBAL HUB DATABASE
     // =========================================================================
     const HUBS = {
       NYC: { code: 'JFK', iata: 'NYC', city: 'New York, USA', facility: 'JFK International Air Hub', x: 255, y: 152, lat: 40.6413, lon: -73.7781, zone: 1 },
@@ -822,95 +794,71 @@
     };
 
     // =========================================================================
-    // 2. PRE-POPULATED SAMPLE SHIPMENTS & LOCALSTORAGE PERSISTENCE
+    // 2. DYNAMIC REAL-TIME DATE & CLOCK ENGINE (+4 DAYS DELIVERY)
     // =========================================================================
-    const STORAGE_KEY = 'aeroswift_shipments_v1';
+    function getOffsetDate(daysOffset = 0, hoursOffset = 0) {
+      const now = new Date();
+      return new Date(now.getTime() + (daysOffset * 24 * 60 * 60 * 1000) + (hoursOffset * 60 * 60 * 1000));
+    }
 
-    const DEFAULT_SHIPMENTS = {
-      'ASW-884920-NYRO': {
-        id: 'ASW-884920-NYRO',
-        originKey: 'NYC',
-        hubKey: 'FRA',
-        destKey: 'BUH',
-        service: 'International Priority Express',
-        status: 'In Transit — Airborne',
-        progress: 68,
-        eta: 'Tomorrow by 14:30',
-        weight: '4.8 kg',
-        dimensions: '38 × 28 × 15 cm',
-        packaging: 'Medium Courier Box',
-        aircraft: 'B777-200F Cargo',
-        scans: [
-          { time: 'Dec 14 • 09:42 UTC', title: 'Departed European Air Transit Hub', loc: 'Frankfurt (FRA), Germany', desc: 'Loaded onto connecting AeroSwift Flight AS-409 bound for Bucharest.', done: true },
-          { time: 'Dec 14 • 05:15 UTC', title: 'Customs Electronic Pre-Clearance Approved', loc: 'Bucharest Customs (OTP), Romania', desc: 'EU Commercial Invoice & HS Tariff verified automatically.', done: true },
-          { time: 'Dec 13 • 22:10 EST', title: 'Departed Origin International Gateway', loc: 'New York JFK Hub, USA', desc: 'Transatlantic main-deck airlift initiated.', done: true },
-          { time: 'Dec 13 • 16:45 EST', title: 'Picked Up by AeroSwift Courier', loc: 'Manhattan, New York, USA', desc: 'Origin biometric scan & weight verification completed.', done: true },
-          { time: 'Dec 13 • 11:20 EST', title: 'Shipment Information Sent to AeroSwift', loc: 'New York, NY, USA', desc: 'Electronic air waybill generated by shipper.', done: true }
-        ]
-      },
-      'ASW-310492-LNTK': {
-        id: 'ASW-310492-LNTK',
-        originKey: 'LON',
-        hubKey: 'DXB',
-        destKey: 'TYO',
-        service: 'AeroSwift First Overnight',
-        status: 'Approaching Destination Hub',
-        progress: 84,
-        eta: 'Today by 18:15 JST',
-        weight: '2.1 kg',
-        dimensions: '31 × 23 × 10 cm',
-        packaging: 'Small Express Box',
-        aircraft: 'B747-8F Freighter',
-        scans: [
-          { time: 'Dec 14 • 08:10 UTC', title: 'In-Flight Descent Sector — East Asia', loc: 'Over Pacific Approach, Japan', desc: 'On schedule for Narita International Priority Unload.', done: true },
-          { time: 'Dec 13 • 23:40 GST', title: 'Departed Middle East Refueling SuperHub', loc: 'Dubai (DXB), UAE', desc: 'Express container transferred in 42 minutes.', done: true },
-          { time: 'Dec 13 • 13:05 GMT', title: 'Departed Heathrow World Cargo Centre', loc: 'London (LHR), United Kingdom', desc: 'Cleared UK Export Control.', done: true },
-          { time: 'Dec 13 • 09:30 GMT', title: 'Waybill Created & Collected', loc: 'Canary Wharf, London, UK', desc: 'Priority diplomatic/commercial pouch sealed.', done: true }
-        ]
-      },
-      'ASW-559102-LGSN': {
-        id: 'ASW-559102-LGSN',
-        originKey: 'LOS',
-        hubKey: 'LON',
-        destKey: 'NYC',
-        service: 'Global Economy Freight',
-        status: 'In Transit — Atlantic Crossing',
-        progress: 45,
-        eta: 'Dec 16 by 17:00 EST',
-        weight: '18.5 kg',
-        dimensions: '60 × 45 × 40 cm',
-        packaging: 'Large Freight Crate',
-        aircraft: 'A330-200F Cargo',
-        scans: [
-          { time: 'Dec 14 • 07:30 GMT', title: 'Processed Through Consolidation Hub', loc: 'London Heathrow (LHR), UK', desc: 'Palletized onto North America bound cargo flight.', done: true },
-          { time: 'Dec 13 • 21:50 WAT', title: 'Departed West Africa Air Gateway', loc: 'Lagos (LOS), Nigeria', desc: 'Export inspection & security screening passed.', done: true },
-          { time: 'Dec 13 • 14:15 WAT', title: 'Collected at Victoria Island Facility', loc: 'Lagos, Nigeria', desc: 'ISPM-15 crate dimensions & gross weight logged.', done: true }
-        ]
-      }
-    };
+    function formatDeliveryDate(daysAhead = 4) {
+      const target = getOffsetDate(daysAhead, 0);
+      const datePart = target.toLocaleDateString('en-US', {
+        weekday: 'long',
+        month: 'short',
+        day: 'numeric',
+        year: 'numeric'
+      });
+      return `${datePart} by 16:30 EET (In ${daysAhead} Days)`;
+    }
+
+    function formatShortDeliveryDate(daysAhead = 4) {
+      const target = getOffsetDate(daysAhead, 0);
+      return target.toLocaleDateString('en-US', {
+        month: 'short',
+        day: 'numeric',
+        year: 'numeric'
+      }).toUpperCase();
+    }
+
+    function formatScanTimestamp(daysOffset = 0, hoursOffset = 0) {
+      const d = getOffsetDate(daysOffset, hoursOffset);
+      const dateStr = d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+      const timeStr = d.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' });
+      return `${dateStr} • ${timeStr}`;
+    }
+
+    function startLiveUtilityClock() {
+      const el = document.getElementById('live-utility-clock');
+      const update = () => {
+        const now = new Date();
+        const dateStr = now.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' });
+        const timeStr = now.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+        el.textContent = `${dateStr} • ${timeStr}`;
+      };
+      update();
+      setInterval(update, 1000);
+    }
+
+    // =========================================================================
+    // 3. SHIPMENT STATE (CLEAN LANDING — NO PRE-LOADED SAMPLES)
+    // =========================================================================
+    const STORAGE_KEY = 'aeroswift_shipments_v3';
 
     let shipments = {};
-    let activeTrackingId = 'ASW-884920-NYRO';
-    let currentProgress = 68;
+    let activeTrackingId = '';
+    let currentProgress = 42;
     let isPlaying = true;
     let animationFrameId = null;
     let lastTimestamp = 0;
     let currentWeightUnit = 'kg';
 
-    // =========================================================================
-    // 3. INITIALIZATION & STORAGE HELPERS
-    // =========================================================================
     function loadShipments() {
       try {
         const saved = localStorage.getItem(STORAGE_KEY);
-        if (saved) {
-          shipments = JSON.parse(saved);
-        } else {
-          shipments = JSON.parse(JSON.stringify(DEFAULT_SHIPMENTS));
-          saveShipments();
-        }
+        shipments = saved ? JSON.parse(saved) : {};
       } catch (e) {
-        shipments = JSON.parse(JSON.stringify(DEFAULT_SHIPMENTS));
+        shipments = {};
       }
     }
 
@@ -920,14 +868,6 @@
       } catch (e) {
         console.warn('LocalStorage unavailable:', e);
       }
-    }
-
-    function resetDemoData() {
-      localStorage.removeItem(STORAGE_KEY);
-      loadShipments();
-      renderSamplePills();
-      selectShipment('ASW-884920-NYRO');
-      showToast('Demo tracking database restored to defaults.', 'info');
     }
 
     function showToast(message, type = 'success') {
@@ -950,41 +890,99 @@
     }
 
     // =========================================================================
-    // 4. TRACKER & QUADRATIC BEZIER ROUTE ANIMATION ENGINE
+    // 4. NEW YORK -> ROMANIA TRACKER & BEZIER ROUTE ANIMATION ENGINE
     // =========================================================================
-    function renderSamplePills() {
-      const container = document.getElementById('sample-pills-container');
-      container.innerHTML = '';
-      Object.values(shipments).forEach(s => {
-        const orig = HUBS[s.originKey];
-        const dest = HUBS[s.destKey];
-        const isActive = s.id === activeTrackingId;
-        const btn = document.createElement('button');
-        btn.type = 'button';
-        btn.onclick = () => selectShipment(s.id);
-        btn.className = isActive
-          ? 'px-2.5 py-1 rounded-lg font-mono font-semibold bg-brand-orange text-white shadow transition'
-          : 'px-2.5 py-1 rounded-lg font-mono bg-white/10 hover:bg-white/20 text-slate-200 border border-white/10 transition';
-        btn.textContent = `${s.id} (${orig.iata}→${dest.iata})`;
-        container.appendChild(btn);
-      });
+    function buildNewYorkToRomaniaShipment(code, customOverrides = {}) {
+      const originKey = customOverrides.originKey || 'NYC';
+      const destKey = customOverrides.destKey || 'BUH';
+      const hubKey = customOverrides.hubKey !== undefined ? customOverrides.hubKey : 'FRA';
+      const orig = HUBS[originKey];
+      const dest = HUBS[destKey];
+
+      const weightVal = customOverrides.weight || '4.8 kg';
+      const numericKg = parseFloat(weightVal) || 4.8;
+      const estimatedPrice = customOverrides.price || `$${(24 + numericKg * 8.4 * 2.7).toFixed(2)} USD`;
+
+      // Always compute live dynamic dates relative to current visit date
+      const dynamicEta = customOverrides.eta || formatDeliveryDate(4);
+      const dynamicShortDelivery = formatShortDeliveryDate(4);
+      const dynamicIssued = formatScanTimestamp(-1, -4);
+
+      const dynamicScans = customOverrides.scans || [
+        {
+          time: formatScanTimestamp(0, -1),
+          title: 'Transatlantic Air Corridor Active (USA → Romania)',
+          loc: 'North Atlantic Sector • En Route to Bucharest, Romania',
+          desc: `Parcel ${code} is airborne from New York (JFK) via Frankfurt Hub toward Bucharest Henri Coandă (OTP). Estimated delivery in 4 days.`,
+          done: true
+        },
+        {
+          time: formatScanTimestamp(0, -6),
+          title: 'Departed Origin International Gateway',
+          loc: `${orig.facility}, USA`,
+          desc: 'Export security screening, customs manifest filing, and main-deck cargo loading completed.',
+          done: true
+        },
+        {
+          time: formatScanTimestamp(-1, -4),
+          title: 'Picked Up & Waybill Registered',
+          loc: `${orig.city}`,
+          desc: `Shipment ${code} collected and scheduled for 4-day international express delivery to ${dest.city}.`,
+          done: true
+        }
+      ];
+
+      return {
+        id: code,
+        originKey,
+        hubKey,
+        destKey,
+        service: customOverrides.service || 'International Priority Express (JFK → OTP)',
+        status: customOverrides.status || 'In Transit • New York to Romania',
+        progress: typeof customOverrides.progress === 'number' ? customOverrides.progress : 42,
+        eta: dynamicEta,
+        shortDelivery: dynamicShortDelivery,
+        issuedDate: dynamicIssued,
+        weight: weightVal,
+        price: estimatedPrice,
+        dimensions: customOverrides.dimensions || '38 × 28 × 15 cm',
+        packaging: customOverrides.packaging || 'Medium Courier Box',
+        aircraft: customOverrides.aircraft || 'B777-200F Cargo',
+        scans: dynamicScans
+      };
     }
 
-    function selectShipment(id) {
-      const cleanId = id.trim().toUpperCase();
-      const shipment = shipments[cleanId];
-      if (!shipment) {
-        showToast(`Tracking ID "${cleanId}" not found. Try a sample waybill or book a shipment below!`, 'error');
+    function openTrackingForCode(rawCode, customOverrides = {}) {
+      const cleanId = (rawCode || '').trim().toUpperCase();
+      if (!cleanId) {
+        showToast('Please enter a tracking number first.', 'error');
         return;
       }
 
+      // Refresh timestamps dynamically every time a tracking number is opened
+      const existing = shipments[cleanId] || {};
+      const mergedOverrides = {
+        ...existing,
+        ...customOverrides,
+        eta: formatDeliveryDate(4),
+        scans: customOverrides.scans || null
+      };
+
+      shipments[cleanId] = buildNewYorkToRomaniaShipment(cleanId, mergedOverrides);
+      saveShipments();
+
+      const shipment = shipments[cleanId];
       activeTrackingId = cleanId;
       currentProgress = shipment.progress;
       document.getElementById('tracking-input').value = cleanId;
       document.getElementById('progress-slider').value = currentProgress;
 
+      const dashboard = document.getElementById('tracker-dashboard');
+      dashboard.classList.remove('hidden');
+      dashboard.classList.add('grid');
+
       const orig = HUBS[shipment.originKey];
-      const hub = HUBS[shipment.hubKey];
+      const hub = shipment.hubKey ? HUBS[shipment.hubKey] : null;
       const dest = HUBS[shipment.destKey];
 
       // Update Header & Summary Details
@@ -994,6 +992,7 @@
       document.getElementById('view-eta').textContent = shipment.eta;
       document.getElementById('view-service').querySelector('span').textContent = shipment.service;
       document.getElementById('view-weight').textContent = `1 pc • ${shipment.weight}`;
+      document.getElementById('view-price').textContent = shipment.price;
       document.getElementById('view-origin-city').textContent = orig.city;
       document.getElementById('view-origin-facility').textContent = orig.facility;
       document.getElementById('view-dest-city').textContent = dest.city;
@@ -1018,15 +1017,18 @@
       // Position SVG Map Pins & Route Curves
       setupMapGeometry(orig, hub, dest);
       updateVehiclePosition(currentProgress);
-      renderSamplePills();
       syncWaybillModal(shipment, orig, dest);
+
+      isPlaying = true;
+      document.getElementById('play-pause-icon').setAttribute('data-lucide', 'pause');
+      lucide.createIcons();
+      dashboard.scrollIntoView({ behavior: 'smooth', block: 'start' });
     }
 
     // Store curve control points for smooth interpolation
     let routeCurve = { p0: {x:0, y:0}, p1: {x:0, y:0}, p2: {x:0, y:0} };
 
     function setupMapGeometry(orig, hub, dest) {
-      // Calculate arched great-circle-like Bezier control point
       const midX = hub ? hub.x : (orig.x + dest.x) / 2;
       const dist = Math.hypot(dest.x - orig.x, dest.y - orig.y);
       const archLift = Math.min(95, dist * 0.24);
@@ -1042,7 +1044,7 @@
       document.getElementById('full-route-path').setAttribute('d', dStr);
       document.getElementById('completed-route-path').setAttribute('d', dStr);
 
-      // Position Origin Marker
+      // Origin Marker
       document.getElementById('origin-dot').setAttribute('cx', orig.x);
       document.getElementById('origin-dot').setAttribute('cy', orig.y);
       document.getElementById('origin-bg').setAttribute('x', orig.x - 38);
@@ -1051,7 +1053,7 @@
       document.getElementById('origin-label').setAttribute('y', orig.y + 23);
       document.getElementById('origin-label').textContent = `${orig.iata} (${orig.code})`;
 
-      // Position Destination Marker
+      // Destination Marker
       document.getElementById('dest-dot').setAttribute('cx', dest.x);
       document.getElementById('dest-dot').setAttribute('cy', dest.y);
       document.getElementById('dest-bg').setAttribute('x', dest.x - 42);
@@ -1060,7 +1062,7 @@
       document.getElementById('dest-label').setAttribute('y', dest.y + 23);
       document.getElementById('dest-label').textContent = `${dest.iata} (${dest.code})`;
 
-      // Position Transit Hub Marker (at t = 0.5 of quadratic Bezier)
+      // Transit Hub Marker
       const hubMarker = document.getElementById('hub-marker');
       if (hub) {
         hubMarker.style.opacity = '1';
@@ -1080,11 +1082,9 @@
       const t = Math.max(0, Math.min(1, pct / 100));
       const { p0, p1, p2 } = routeCurve;
 
-      // Quadratic Bezier Point B(t)
       const x = (1 - t) * (1 - t) * p0.x + 2 * (1 - t) * t * p1.x + t * t * p2.x;
       const y = (1 - t) * (1 - t) * p0.y + 2 * (1 - t) * t * p1.y + t * t * p2.y;
 
-      // Derivative B'(t) for aircraft heading angle
       const dx = 2 * (1 - t) * (p1.x - p0.x) + 2 * t * (p2.x - p1.x);
       const dy = 2 * (1 - t) * (p1.y - p0.y) + 2 * t * (p2.y - p1.y);
       const angleDeg = Math.atan2(dy, dx) * (180 / Math.PI);
@@ -1093,12 +1093,10 @@
       vehicle.setAttribute('transform', `translate(${x.toFixed(2)}, ${y.toFixed(2)})`);
       document.getElementById('vehicle-rotator').setAttribute('transform', `rotate(${angleDeg.toFixed(1)})`);
 
-      // Clip completed path stroke dasharray to match exact progress
       const pathEl = document.getElementById('completed-route-path');
       const totalLen = pathEl.getTotalLength() || 400;
       pathEl.style.strokeDasharray = `${totalLen * t} ${totalLen}`;
 
-      // Update Telemetry HUD
       const shipment = shipments[activeTrackingId];
       if (shipment) {
         const orig = HUBS[shipment.originKey];
@@ -1112,7 +1110,7 @@
         document.getElementById('hud-percent').textContent = `${Math.round(pct)}%`;
 
         if (pct >= 99.5) {
-          document.getElementById('hud-altitude').textContent = `0 ft • Delivered at Destination`;
+          document.getElementById('hud-altitude').textContent = `0 ft • Arrived at Destination`;
           document.getElementById('hud-speed').textContent = `0 km/h`;
         } else if (pct > 90 || pct < 8) {
           document.getElementById('hud-altitude').textContent = `Ground Courier Van • Local Hub`;
@@ -1129,10 +1127,10 @@
       const delta = (timestamp - lastTimestamp) / 1000;
       lastTimestamp = timestamp;
 
-      if (isPlaying) {
-        currentProgress += delta * 4.5; // Smooth progression speed
+      if (isPlaying && activeTrackingId) {
+        currentProgress += delta * 4.2;
         if (currentProgress > 100) {
-          currentProgress = 0; // Loop smoothly for continuous live demo visualization
+          currentProgress = 0;
         }
         document.getElementById('progress-slider').value = currentProgress;
         updateVehiclePosition(currentProgress);
@@ -1220,9 +1218,8 @@
       showToast(`Applied ${packName} (${l}×${w}×${h} cm) to Rate Calculator.`);
     }
 
-    // Haversine Great-Circle Distance in km
     function getLaneDistanceKm(orig, dest) {
-      if (orig.code === dest.code) return 120; // Domestic metro
+      if (orig.code === dest.code) return 120;
       const R = 6371;
       const dLat = (dest.lat - orig.lat) * Math.PI / 180;
       const dLon = (dest.lon - orig.lon) * Math.PI / 180;
@@ -1247,7 +1244,6 @@
       const h = parseFloat(document.getElementById('calc-hei').value) || 10;
       const declaredVal = parseFloat(document.getElementById('calc-value').value) || 0;
 
-      // Standard IATA Volumetric Divisor (5000)
       const volKg = (l * w * h) / 5000;
       const billableKg = Math.max(0.5, actualKg, volKg);
 
@@ -1264,34 +1260,37 @@
       const tiers = [
         {
           name: 'AeroSwift First Overnight',
-          transit: isInternational ? '1–2 Business Days • Next Flight Out' : 'Next Morning by 10:30 AM',
+          transit: isInternational ? '2–3 Business Days • Next Flight Out' : 'Next Morning by 10:30 AM',
           badge: 'FASTEST',
           badgeColor: 'bg-brand-orange text-white',
           multiplier: 1.85,
-          aircraft: 'B777-200F Priority'
+          aircraft: 'B777-200F Priority',
+          days: 3
         },
         {
           name: 'International Priority Express',
-          transit: isInternational ? '2–4 Business Days • Customs Pre-Cleared' : '1–2 Business Days',
+          transit: isInternational ? '4 Business Days • Customs Pre-Cleared' : '1–2 Business Days',
           badge: 'MOST POPULAR',
           badgeColor: 'bg-navy-900 text-amber-400',
           multiplier: 1.25,
-          aircraft: 'B747-8F Express'
+          aircraft: 'B747-8F Express',
+          days: 4
         },
         {
           name: 'Global Economy Freight',
-          transit: isInternational ? '5–8 Business Days • Consolidated Air' : '3–5 Business Days',
+          transit: isInternational ? '6–8 Business Days • Consolidated Air' : '3–5 Business Days',
           badge: 'BEST VALUE',
           badgeColor: 'bg-slate-200 text-slate-700',
           multiplier: 0.82,
-          aircraft: 'A330-200F Cargo'
+          aircraft: 'A330-200F Cargo',
+          days: 7
         }
       ];
 
       const container = document.getElementById('rates-results-container');
       container.innerHTML = tiers.map(tier => {
         const baseRate = (24 + billableKg * 8.4 * zoneFactor) * tier.multiplier;
-        const fuelSurcharge = baseRate * 0.145; // 14.5% Fuel Index
+        const fuelSurcharge = baseRate * 0.145;
         const customsFee = isInternational ? 18.50 : 0;
         const insuranceFee = declaredVal > 100 ? (declaredVal - 100) * 0.015 : 0;
         const total = baseRate + fuelSurcharge + customsFee + insuranceFee;
@@ -1325,7 +1324,7 @@
 
             <button
               type="button"
-              onclick="bookShipment('${tier.name}', '${tier.transit}', '${tier.aircraft}', ${billableKg.toFixed(1)})"
+              onclick="bookShipment('${tier.name}', '${tier.aircraft}', ${billableKg.toFixed(1)}, ${total.toFixed(2)}, ${tier.days})"
               class="w-full py-2.5 px-4 rounded-xl bg-navy-900 hover:bg-brand-orange text-white text-xs font-bold transition flex items-center justify-center gap-2 shadow"
             >
               <i data-lucide="package-check" class="w-4 h-4"></i>
@@ -1338,7 +1337,7 @@
       lucide.createIcons();
     }
 
-    function bookShipment(serviceName, transitLabel, aircraft, billableKg) {
+    function bookShipment(serviceName, aircraft, billableKg, totalUsd, deliveryDays = 4) {
       const origKey = document.getElementById('calc-origin').value;
       const destKey = document.getElementById('calc-dest').value;
       const orig = HUBS[origKey];
@@ -1348,65 +1347,58 @@
       const w = document.getElementById('calc-wid').value;
       const h = document.getElementById('calc-hei').value;
 
-      // Pick an intermediate transit hub if long-haul
       let hubKey = null;
       if (origKey !== destKey) {
         if (origKey !== 'FRA' && destKey !== 'FRA' && (origKey === 'NYC' || destKey === 'BUH')) hubKey = 'FRA';
         else if (origKey !== 'DXB' && destKey !== 'DXB') hubKey = 'DXB';
       }
 
+      const enteredCode = document.getElementById('tracking-input').value.trim().toUpperCase();
       const randNum = Math.floor(100000 + Math.random() * 900000);
-      const newId = `ASW-${randNum}-${orig.iata.slice(0,2)}${dest.iata.slice(0,2)}`;
+      const newId = enteredCode || `ASW-${randNum}-${orig.iata.slice(0,2)}${dest.iata.slice(0,2)}`;
 
-      const nowStr = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-
-      shipments[newId] = {
-        id: newId,
+      openTrackingForCode(newId, {
         originKey: origKey,
         hubKey: hubKey,
         destKey: destKey,
         service: serviceName,
-        status: 'Booked & Dispatched — Live',
-        progress: 14,
-        eta: transitLabel.split('•')[0].trim(),
+        status: `Dispatched • ${orig.city} to ${dest.city}`,
+        progress: 16,
+        eta: formatDeliveryDate(deliveryDays),
         weight: `${billableKg} kg`,
+        price: `$${Number(totalUsd).toFixed(2)} USD`,
         dimensions: `${l} × ${w} × ${h} cm`,
         packaging: packaging,
         aircraft: aircraft,
         scans: [
           {
-            time: `Today • ${nowStr}`,
-            title: 'Courier Dispatched & Airborne From Origin Gateway',
-            loc: `${orig.city} (${orig.code})`,
-            desc: `Express ${packaging} cleared departure security scan.`,
+            time: formatScanTimestamp(0, 0),
+            title: `Dispatched From ${orig.city} Toward ${dest.city}`,
+            loc: `${orig.city} (${orig.code}) → ${dest.city} (${dest.code})`,
+            desc: `Express ${packaging} booked under ${serviceName} and cleared departure scan.`,
             done: true
           },
           {
-            time: `Today • ${nowStr}`,
+            time: formatScanTimestamp(0, 0),
             title: 'Waybill Booked & Electronic Manifest Verified',
             loc: orig.facility,
-            desc: `Booked via AeroSwift Online Portal (${serviceName}).`,
+            desc: `Tracking waybill ${newId} registered in AeroSwift Global Dispatch.`,
             done: true
           }
         ]
-      };
+      });
 
-      saveShipments();
-      selectShipment(newId);
-      isPlaying = true;
-      document.getElementById('play-pause-icon').setAttribute('data-lucide', 'pause');
-      lucide.createIcons();
-
-      document.getElementById('tracker-section').scrollIntoView({ behavior: 'smooth' });
-      showToast(`Shipment Booked! Tracking ID ${newId} loaded onto live map.`);
+      showToast(`Waybill ${newId} (${orig.city} → ${dest.city}) active on live map.`);
     }
 
     // =========================================================================
-    // 6. THERMAL WAYBILL MODAL CONTROLS
+    // 6. THERMAL WAYBILL MODAL CONTROLS (CLEAN AUTHENTIC CARRIER LABEL)
     // =========================================================================
     function syncWaybillModal(shipment, orig, dest) {
       document.getElementById('wb-iata').textContent = dest.code;
       document.getElementById('wb-weight').textContent = `WT: ${shipment.weight.toUpperCase()}`;
+      document.getElementById('wb-issued').textContent = `ISSUED: ${formatShortDeliveryDate(0)}`;
+      document.getElementById('wb-delivery').textContent = `EST. DELIVERY: ${shipment.shortDelivery || formatShortDeliveryDate(4)}`;
       document.getElementById('wb-origin-name').textContent = orig.city;
       document.getElementById('wb-origin-hub').textContent = orig.facility;
       document.getElementById('wb-dest-name').textContent = dest.city;
@@ -1417,6 +1409,17 @@
     }
 
     function openWaybillModal() {
+      // Ensure modal always reflects current active shipment or default NY -> Bucharest lane
+      if (activeTrackingId && shipments[activeTrackingId]) {
+        const s = shipments[activeTrackingId];
+        syncWaybillModal(s, HUBS[s.originKey], HUBS[s.destKey]);
+      } else {
+        const defaultDraft = buildNewYorkToRomaniaShipment(
+          document.getElementById('tracking-input').value.trim().toUpperCase() || 'ASW-NY-OTP'
+        );
+        syncWaybillModal(defaultDraft, HUBS.NYC, HUBS.BUH);
+      }
+
       const modal = document.getElementById('waybill-modal');
       modal.classList.remove('hidden');
       modal.classList.add('flex');
@@ -1433,15 +1436,15 @@
     // =========================================================================
     window.addEventListener('DOMContentLoaded', () => {
       lucide.createIcons();
+      startLiveUtilityClock();
       loadShipments();
       populateHubDropdowns();
       calculateRates();
-      selectShipment(activeTrackingId);
 
       document.getElementById('tracking-form').addEventListener('submit', (e) => {
         e.preventDefault();
         const val = document.getElementById('tracking-input').value;
-        selectShipment(val);
+        openTrackingForCode(val);
       });
 
       animationFrameId = requestAnimationFrame(animateRouteLoop);
