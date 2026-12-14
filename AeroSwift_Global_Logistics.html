@@ -1,0 +1,1451 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AeroSwift Global Logistics | Express International Courier & Freight</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Lucide Icons CDN -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <!-- Google Fonts: Inter & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            navy: {
+              950: '#060c1a',
+              900: '#0b132b',
+              800: '#132043',
+              700: '#1c2e5e',
+            },
+            brand: {
+              orange: '#ff5a1f',
+              amber: '#f59e0b',
+              darkOrange: '#e04810'
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    /* Custom subtle grid background & animations */
+    .bg-grid-slate {
+      background-image: linear-gradient(to right, rgba(255, 255, 255, 0.04) 1px, transparent 1px),
+                        linear-gradient(to bottom, rgba(255, 255, 255, 0.04) 1px, transparent 1px);
+      background-size: 28px 28px;
+    }
+    @keyframes radarPulse {
+      0% { transform: scale(0.8); opacity: 0.9; }
+      100% { transform: scale(2.8); opacity: 0; }
+    }
+    .radar-ring {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: radarPulse 2.2s cubic-bezier(0.24, 0, 0.38, 1) infinite;
+    }
+    @keyframes dashFlow {
+      to { stroke-dashoffset: -24; }
+    }
+    .flight-path-active {
+      animation: dashFlow 1s linear infinite;
+    }
+    /* Custom range slider styling */
+    input[type="range"] {
+      -webkit-appearance: none;
+      background: transparent;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      height: 18px;
+      width: 18px;
+      border-radius: 50%;
+      background: #ff5a1f;
+      border: 3px solid #ffffff;
+      cursor: pointer;
+      margin-top: -6px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.4);
+    }
+    input[type="range"]::-webkit-slider-runnable-track {
+      width: 100%;
+      height: 6px;
+      cursor: pointer;
+      background: rgba(255,255,255,0.2);
+      border-radius: 999px;
+    }
+    @media print {
+      body * { visibility: hidden; }
+      #printable-waybill, #printable-waybill * { visibility: visible; }
+      #printable-waybill {
+        position: fixed;
+        left: 0;
+        top: 0;
+        width: 100%;
+        background: white !important;
+        color: black !important;
+        box-shadow: none !important;
+      }
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 font-sans antialiased selection:bg-brand-orange selection:text-white">
+
+  <!-- Toast Notification Banner -->
+  <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- Top Utility Bar -->
+  <div class="bg-navy-950 text-slate-300 text-xs border-b border-white/10">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2 flex flex-wrap items-center justify-between gap-2">
+      <div class="flex items-center gap-4">
+        <span class="inline-flex items-center gap-1.5 text-emerald-400 font-medium">
+          <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+          Global Air & Customs Network: Operational (99.4% On-Time)
+        </span>
+        <span class="hidden md:inline text-slate-500">|</span>
+        <span class="hidden md:inline">Fuel Surcharge Index: 14.5%</span>
+      </div>
+      <div class="flex items-center gap-4">
+        <button onclick="openWaybillModal()" class="hover:text-white transition flex items-center gap-1">
+          <i data-lucide="printer" class="w-3.5 h-3.5 text-brand-orange"></i> Print Waybill
+        </button>
+        <span class="text-slate-600">|</span>
+        <button onclick="resetDemoData()" class="hover:text-amber-400 transition" title="Reset LocalStorage demo shipments">
+          Reset Demo Data
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main Sticky Navigation -->
+  <header class="sticky top-0 z-40 bg-navy-900/95 backdrop-blur-md border-b border-white/10 shadow-lg">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-18 py-3.5 flex items-center justify-between">
+      <!-- Brand Logo -->
+      <a href="#" class="flex items-center gap-3 group">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-brand-orange to-amber-500 flex items-center justify-center shadow-lg shadow-brand-orange/30 group-hover:scale-105 transition">
+          <i data-lucide="plane" class="w-6 h-6 text-white -rotate-12"></i>
+        </div>
+        <div>
+          <div class="flex items-center gap-1.5">
+            <span class="text-xl font-extrabold tracking-tight text-white">AERO<span class="text-brand-orange">SWIFT</span></span>
+            <span class="text-[10px] font-mono uppercase tracking-widest bg-white/10 text-amber-400 px-1.5 py-0.5 rounded">Express</span>
+          </div>
+          <p class="text-[11px] text-slate-400 tracking-wide">GLOBAL LOGISTICS & FREIGHT</p>
+        </div>
+      </a>
+
+      <!-- Desktop Navigation -->
+      <nav class="hidden md:flex items-center gap-8 text-sm font-medium text-slate-300">
+        <a href="#tracker-section" class="hover:text-white transition flex items-center gap-1.5">
+          <i data-lucide="radar" class="w-4 h-4 text-brand-orange"></i> Live Tracking
+        </a>
+        <a href="#calculator-section" class="hover:text-white transition flex items-center gap-1.5">
+          <i data-lucide="calculator" class="w-4 h-4 text-brand-orange"></i> Rates & Transit Times
+        </a>
+        <a href="#packaging-section" class="hover:text-white transition flex items-center gap-1.5">
+          <i data-lucide="package" class="w-4 h-4 text-brand-orange"></i> Packaging Supplies
+        </a>
+      </nav>
+
+      <!-- Action Buttons -->
+      <div class="flex items-center gap-3">
+        <a href="#calculator-section" class="bg-brand-orange hover:bg-brand-darkOrange text-white text-sm font-semibold px-4 py-2.5 rounded-xl shadow-md shadow-brand-orange/25 transition flex items-center gap-2">
+          <i data-lucide="send" class="w-4 h-4"></i>
+          <span>Ship Now</span>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <!-- HERO & INTERACTIVE LIVE TRACKER SECTION -->
+  <section id="tracker-section" class="bg-navy-900 bg-grid-slate text-white pt-8 pb-16 border-b border-slate-800">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+
+      <!-- Hero Search Header -->
+      <div class="max-w-3xl mx-auto text-center mb-8">
+        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 border border-white/15 text-xs font-medium text-amber-300 mb-4">
+          <i data-lucide="globe" class="w-3.5 h-3.5"></i>
+          Real-Time Satellite & Air Hub Telemetry
+        </div>
+        <h1 class="text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight mb-3">
+          Track Your Global Shipment <span class="text-transparent bg-clip-text bg-gradient-to-r from-brand-orange to-amber-400">In Real Time</span>
+        </h1>
+        <p class="text-slate-300 text-sm sm:text-base">
+          Enter your AeroSwift waybill number below to inspect live flight trajectory, customs clearance scans, and estimated delivery telemetry.
+        </p>
+      </div>
+
+      <!-- Tracking Search Box -->
+      <div class="max-w-3xl mx-auto mb-10">
+        <form id="tracking-form" class="flex flex-col sm:flex-row gap-3 bg-navy-800/90 p-2.5 rounded-2xl border border-white/15 shadow-2xl">
+          <div class="relative flex-1 flex items-center">
+            <i data-lucide="search" class="w-5 h-5 text-slate-400 absolute left-4"></i>
+            <input
+              type="text"
+              id="tracking-input"
+              placeholder="Enter Tracking ID (e.g. ASW-884920-NYRO)"
+              class="w-full bg-navy-950/80 text-white placeholder-slate-400 font-mono text-sm sm:text-base pl-12 pr-4 py-3.5 rounded-xl border border-white/10 focus:outline-none focus:border-brand-orange uppercase"
+              required
+            />
+          </div>
+          <button
+            type="submit"
+            class="bg-brand-orange hover:bg-brand-darkOrange text-white font-bold px-7 py-3.5 rounded-xl transition shadow-lg shadow-brand-orange/30 flex items-center justify-center gap-2 shrink-0"
+          >
+            <span>Track Package</span>
+            <i data-lucide="arrow-right" class="w-4 h-4"></i>
+          </button>
+        </form>
+
+        <!-- Quick-Select Sample Tracking Pills -->
+        <div class="mt-3.5 flex flex-wrap items-center justify-center gap-2 text-xs">
+          <span class="text-slate-400 font-medium">Sample Waybills:</span>
+          <div id="sample-pills-container" class="flex flex-wrap items-center justify-center gap-2">
+            <!-- Dynamically populated by JS -->
+          </div>
+        </div>
+      </div>
+
+      <!-- LIVE TELEMETRY & ANIMATED ROUTE DASHBOARD -->
+      <div id="tracker-dashboard" class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+
+        <!-- Left 7 Cols: Interactive World Route Map Visualizer -->
+        <div class="lg:col-span-7 bg-navy-950 rounded-2xl border border-white/15 shadow-2xl overflow-hidden flex flex-col justify-between">
+          <!-- Map Top Status Header -->
+          <div class="px-5 py-4 bg-navy-800/70 border-b border-white/10 flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <div class="flex items-center gap-2">
+                <span id="view-tracking-id" class="font-mono font-bold text-base sm:text-lg text-white">ASW-884920-NYRO</span>
+                <span id="view-status-badge" class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-amber-500/20 text-amber-300 border border-amber-500/30">
+                  In Transit
+                </span>
+              </div>
+              <p id="view-route-label" class="text-xs text-slate-300 mt-0.5">New York, USA (JFK) → Bucharest, Romania (OTP)</p>
+            </div>
+            <div class="flex items-center gap-2">
+              <button onclick="openWaybillModal()" class="text-xs bg-white/10 hover:bg-white/20 text-white px-3 py-1.5 rounded-lg border border-white/10 transition flex items-center gap-1.5">
+                <i data-lucide="qr-code" class="w-3.5 h-3.5 text-brand-orange"></i> Waybill Label
+              </button>
+            </div>
+          </div>
+
+          <!-- Interactive SVG World Map Canvas -->
+          <div class="relative w-full aspect-[16/10] bg-[#040914] overflow-hidden select-none">
+            <svg id="route-svg" viewBox="0 0 1000 520" class="w-full h-full">
+              <defs>
+                <radialGradient id="oceanGlow" cx="50%" cy="50%" r="60%">
+                  <stop offset="0%" stop-color="#13264d" stop-opacity="0.55" />
+                  <stop offset="100%" stop-color="#040914" stop-opacity="1" />
+                </radialGradient>
+                <linearGradient id="routeGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                  <stop offset="0%" stop-color="#38bdf8" />
+                  <stop offset="50%" stop-color="#f59e0b" />
+                  <stop offset="100%" stop-color="#ff5a1f" />
+                </linearGradient>
+                <filter id="glow" x="-30%" y="-30%" width="160%" height="160%">
+                  <feGaussianBlur stdDeviation="3.5" result="blur" />
+                  <feComposite in="SourceGraphic" in2="blur" operator="over" />
+                </filter>
+              </defs>
+
+              <!-- Background Ocean -->
+              <rect width="1000" height="520" fill="url(#oceanGlow)" />
+
+              <!-- Latitude / Longitude Grid Lines -->
+              <g stroke="#1e293b" stroke-width="0.75" stroke-dasharray="4 4">
+                <line x1="0" y1="104" x2="1000" y2="104" />
+                <line x1="0" y1="208" x2="1000" y2="208" />
+                <line x1="0" y1="260" x2="1000" y2="260" stroke="#334155" /> <!-- Equator -->
+                <line x1="0" y1="312" x2="1000" y2="312" />
+                <line x1="0" y1="416" x2="1000" y2="416" />
+                <line x1="200" y1="0" x2="200" y2="520" />
+                <line x1="400" y1="0" x2="400" y2="520" />
+                <line x1="500" y1="0" x2="500" y2="520" stroke="#334155" /> <!-- Prime Meridian -->
+                <line x1="600" y1="0" x2="600" y2="520" />
+                <line x1="800" y1="0" x2="800" y2="520" />
+              </g>
+
+              <!-- Stylized High-Contrast Continents Vector Silhouettes -->
+              <g fill="#162442" stroke="#283e6b" stroke-width="1.2" stroke-linejoin="round">
+                <!-- North America -->
+                <path d="M 85,75 L 180,65 L 265,85 L 310,125 L 285,175 L 250,205 L 215,245 L 185,255 L 155,215 L 125,175 L 95,130 Z" />
+                <!-- Greenland -->
+                <path d="M 320,40 L 385,35 L 395,75 L 345,95 L 315,70 Z" />
+                <!-- South America -->
+                <path d="M 245,275 L 305,295 L 345,350 L 315,435 L 275,480 L 255,445 L 245,365 L 230,315 Z" />
+                <!-- Europe -->
+                <path d="M 455,85 L 535,70 L 605,85 L 615,145 L 570,175 L 520,180 L 475,170 L 455,135 Z" />
+                <!-- Africa -->
+                <path d="M 455,195 L 535,190 L 595,225 L 610,295 L 575,385 L 535,420 L 505,375 L 495,305 L 445,275 L 435,225 Z" />
+                <!-- Asia -->
+                <path d="M 615,80 L 765,70 L 895,95 L 920,155 L 875,215 L 820,255 L 745,265 L 680,235 L 620,205 L 605,145 Z" />
+                <!-- Japan / East Asia Islands -->
+                <path d="M 875,165 L 895,155 L 900,185 L 880,195 Z" />
+                <!-- Australia & Oceania -->
+                <path d="M 785,335 L 875,330 L 905,385 L 865,430 L 795,420 L 775,375 Z" />
+              </g>
+
+              <!-- Planned Full Route Dashed Curve -->
+              <path id="full-route-path" d="" fill="none" stroke="rgba(255,255,255,0.22)" stroke-width="2.5" stroke-dasharray="6 6" />
+
+              <!-- Completed Route Glowing Solid Curve -->
+              <path id="completed-route-path" d="" fill="none" stroke="url(#routeGrad)" stroke-width="3.5" stroke-linecap="round" filter="url(#glow)" />
+
+              <!-- Transit Hub Pin -->
+              <g id="hub-marker" class="transition-opacity duration-300">
+                <circle id="hub-dot" cx="0" cy="0" r="4.5" fill="#f59e0b" stroke="#040914" stroke-width="1.5" />
+                <text id="hub-label" x="0" y="0" fill="#fcd34d" font-size="10" font-family="JetBrains Mono" text-anchor="middle" dy="-10">HUB</text>
+              </g>
+
+              <!-- Origin Pin -->
+              <g id="origin-marker">
+                <circle id="origin-dot" cx="0" cy="0" r="6" fill="#38bdf8" stroke="#ffffff" stroke-width="2" />
+                <rect id="origin-bg" x="0" y="0" width="76" height="20" rx="4" fill="#0b132b" stroke="#38bdf8" stroke-width="1" />
+                <text id="origin-label" x="0" y="0" fill="#e0f2fe" font-size="10" font-weight="bold" font-family="JetBrains Mono" text-anchor="middle">ORIGIN</text>
+              </g>
+
+              <!-- Destination Pin -->
+              <g id="dest-marker">
+                <circle id="dest-dot" cx="0" cy="0" r="6" fill="#ff5a1f" stroke="#ffffff" stroke-width="2" />
+                <rect id="dest-bg" x="0" y="0" width="84" height="20" rx="4" fill="#0b132b" stroke="#ff5a1f" stroke-width="1" />
+                <text id="dest-label" x="0" y="0" fill="#ffedd5" font-size="10" font-weight="bold" font-family="JetBrains Mono" text-anchor="middle">DEST</text>
+              </g>
+
+              <!-- Moving Courier Vehicle / Aircraft Group -->
+              <g id="courier-vehicle" transform="translate(0,0)">
+                <!-- Radar Pulse Ring -->
+                <circle class="radar-ring" cx="0" cy="0" r="12" fill="rgba(255, 90, 31, 0.35)" stroke="#ff5a1f" stroke-width="1.5" />
+                <!-- Aircraft / Courier Icon -->
+                <g id="vehicle-rotator">
+                  <circle cx="0" cy="0" r="11" fill="#ff5a1f" stroke="#ffffff" stroke-width="2" />
+                  <!-- Crisp Plane Silhouette pointing right (0 deg) -->
+                  <path d="M -5,-1.5 L 1,-1.5 L 4,-6 L 6,-6 L 4,-1.5 L 7,-1.5 L 8.5,-3 L 9.5,-3 L 8.5,0 L 9.5,3 L 8.5,3 L 7,1.5 L 4,1.5 L 6,6 L 4,6 L 1,1.5 L -5,1.5 Z" fill="#ffffff" />
+                </g>
+              </g>
+            </svg>
+
+            <!-- Floating Live Telemetry HUD Overlay -->
+            <div class="absolute bottom-3 left-3 right-3 flex flex-wrap items-center justify-between gap-2 bg-navy-950/90 backdrop-blur-md border border-white/15 rounded-xl px-3.5 py-2 text-[11px] font-mono">
+              <div class="flex items-center gap-4">
+                <div>
+                  <span class="text-slate-400 block text-[9px]">GPS COORDS</span>
+                  <span id="hud-coords" class="text-sky-300 font-semibold">40.6413° N, 73.7781° W</span>
+                </div>
+                <div class="hidden sm:block">
+                  <span class="text-slate-400 block text-[9px]">ALTITUDE / MODE</span>
+                  <span id="hud-altitude" class="text-amber-300 font-semibold">36,000 ft • B777F Cargo</span>
+                </div>
+                <div>
+                  <span class="text-slate-400 block text-[9px]">GROUND SPEED</span>
+                  <span id="hud-speed" class="text-emerald-400 font-semibold">885 km/h</span>
+                </div>
+              </div>
+              <div class="text-right">
+                <span class="text-slate-400 block text-[9px]">JOURNEY PROGRESS</span>
+                <span id="hud-percent" class="text-white font-bold text-xs">68%</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Interactive Simulation Playback Controls -->
+          <div class="px-5 py-3.5 bg-navy-900 border-t border-white/10 flex flex-col sm:flex-row items-center gap-4">
+            <div class="flex items-center gap-2 shrink-0">
+              <button
+                id="btn-play-pause"
+                onclick="togglePlayback()"
+                class="w-9 h-9 rounded-lg bg-brand-orange hover:bg-brand-darkOrange text-white flex items-center justify-center transition shadow"
+                title="Play / Pause Route Simulation"
+              >
+                <i id="play-pause-icon" data-lucide="pause" class="w-4 h-4"></i>
+              </button>
+              <button
+                onclick="replaySimulation()"
+                class="px-2.5 py-2 rounded-lg bg-white/10 hover:bg-white/20 text-xs font-medium text-slate-200 transition flex items-center gap-1"
+                title="Replay from Origin"
+              >
+                <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i> Replay
+              </button>
+            </div>
+
+            <div class="flex-1 w-full flex items-center gap-3">
+              <span class="text-[11px] font-mono text-slate-400">0%</span>
+              <input
+                type="range"
+                id="progress-slider"
+                min="0"
+                max="100"
+                step="0.5"
+                value="68"
+                class="w-full"
+                oninput="scrubProgress(this.value)"
+              />
+              <span class="text-[11px] font-mono text-slate-400">100%</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right 5 Cols: Shipment Details & Checkpoint Timeline -->
+        <div class="lg:col-span-5 bg-white text-slate-900 rounded-2xl border border-slate-200 shadow-2xl overflow-hidden flex flex-col justify-between">
+          <div>
+            <!-- Delivery ETA Banner -->
+            <div class="bg-gradient-to-r from-navy-800 to-navy-900 text-white p-5 border-b border-slate-200">
+              <div class="flex items-start justify-between gap-2">
+                <div>
+                  <span class="text-[11px] uppercase tracking-wider text-amber-400 font-bold">Scheduled Delivery</span>
+                  <h2 id="view-eta" class="text-xl sm:text-2xl font-extrabold mt-0.5">Tomorrow by 14:30</h2>
+                  <p id="view-service" class="text-xs text-slate-300 mt-1 flex items-center gap-1.5">
+                    <i data-lucide="zap" class="w-3.5 h-3.5 text-brand-orange"></i>
+                    <span>International Priority Express</span>
+                  </p>
+                </div>
+                <div class="bg-white/10 border border-white/15 rounded-xl px-3 py-2 text-right">
+                  <span class="block text-[10px] text-slate-300 uppercase">Pieces / Weight</span>
+                  <span id="view-weight" class="font-mono font-bold text-sm text-white">1 pc • 4.8 kg</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Origin -> Destination Summary Strip -->
+            <div class="grid grid-cols-2 divide-x divide-slate-200 bg-slate-50 border-b border-slate-200 text-xs">
+              <div class="p-3.5">
+                <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400 block">From (Origin)</span>
+                <span id="view-origin-city" class="font-bold text-slate-900 text-sm block mt-0.5">New York, NY, USA</span>
+                <span id="view-origin-facility" class="text-slate-500 text-[11px]">JFK International Air Hub</span>
+              </div>
+              <div class="p-3.5">
+                <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400 block">To (Destination)</span>
+                <span id="view-dest-city" class="font-bold text-slate-900 text-sm block mt-0.5">Bucharest, Romania</span>
+                <span id="view-dest-facility" class="text-slate-500 text-[11px]">Henri Coandă Otopeni Hub</span>
+              </div>
+            </div>
+
+            <!-- Scrollable Checkpoint Timeline -->
+            <div class="p-5 max-h-[330px] overflow-y-auto">
+              <div class="flex items-center justify-between mb-3">
+                <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500">Shipment Travel History</h3>
+                <span id="view-dimensions" class="text-[11px] font-mono text-slate-500 bg-slate-100 px-2 py-0.5 rounded">38 × 28 × 15 cm</span>
+              </div>
+              <div id="timeline-container" class="relative pl-6 border-l-2 border-slate-200 space-y-5 ml-2">
+                <!-- Dynamically rendered checkpoints -->
+              </div>
+            </div>
+          </div>
+
+          <!-- Bottom Package Security Footer -->
+          <div class="px-5 py-3 bg-slate-50 border-t border-slate-200 flex items-center justify-between text-xs text-slate-600">
+            <span class="flex items-center gap-1.5">
+              <i data-lucide="shield-check" class="w-4 h-4 text-emerald-600"></i>
+              Customs Electronic Pre-Clearance Verified
+            </span>
+            <span id="view-packaging-type" class="font-medium text-slate-800">Medium Box</span>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- SHIPPING RATE & QUOTE CALCULATOR SECTION -->
+  <section id="calculator-section" class="py-16 bg-slate-50 border-b border-slate-200">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="max-w-2xl mb-10">
+        <span class="text-xs font-bold uppercase tracking-wider text-brand-orange">Instant Freight & Express Pricing</span>
+        <h2 class="text-3xl font-extrabold text-navy-900 mt-1">Calculate Shipping Rates & Book</h2>
+        <p class="text-slate-600 text-sm mt-2">
+          Get real-time volumetric & actual weight quotes across global lanes. Book any quote directly to generate a live trackable waybill on the interactive map above.
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+        <!-- Calculator Form (Left 6 Cols) -->
+        <div class="lg:col-span-6 bg-white rounded-2xl border border-slate-200 shadow-lg p-6 sm:p-7">
+          <form id="rate-form" class="space-y-5">
+            <!-- Origin & Destination Selectors -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">Origin Hub / City</label>
+                <select id="calc-origin" class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3.5 py-2.5 text-sm font-medium text-slate-900 focus:border-brand-orange focus:outline-none">
+                  <!-- Populated by JS -->
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">Destination Hub / City</label>
+                <select id="calc-dest" class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3.5 py-2.5 text-sm font-medium text-slate-900 focus:border-brand-orange focus:outline-none">
+                  <!-- Populated by JS -->
+                </select>
+              </div>
+            </div>
+
+            <!-- Packaging Type -->
+            <div>
+              <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">Packaging Type</label>
+              <select id="calc-packaging" onchange="applyPackagingPreset()" class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3.5 py-2.5 text-sm font-medium text-slate-900 focus:border-brand-orange focus:outline-none">
+                <option value="AeroSwift Padded Envelope" data-l="33" data-w="24" data-h="2" data-wt="0.5">AeroSwift Padded Envelope (Up to 0.5 kg)</option>
+                <option value="Small Express Box" data-l="31" data-w="23" data-h="10" data-wt="2.5">Small Express Box (31 × 23 × 10 cm)</option>
+                <option value="Medium Courier Box" selected data-l="38" data-w="28" data-h="15" data-wt="5.0">Medium Courier Box (38 × 28 × 15 cm)</option>
+                <option value="Large Freight Crate" data-l="60" data-w="45" data-h="40" data-wt="18.0">Large Freight Crate (60 × 45 × 40 cm)</option>
+                <option value="Architectural Poster Tube" data-l="95" data-w="15" data-h="15" data-wt="3.0">Architectural Poster Tube (95 × 15 × 15 cm)</option>
+              </select>
+            </div>
+
+            <!-- Weight & Unit Toggle -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <div class="flex items-center justify-between mb-1.5">
+                  <label class="text-xs font-bold uppercase tracking-wider text-slate-600">Package Weight</label>
+                  <div class="inline-flex rounded-lg bg-slate-100 p-0.5 text-[11px] font-bold">
+                    <button type="button" id="unit-kg" onclick="setWeightUnit('kg')" class="px-2 py-0.5 rounded-md bg-navy-900 text-white transition">KG</button>
+                    <button type="button" id="unit-lbs" onclick="setWeightUnit('lbs')" class="px-2 py-0.5 rounded-md text-slate-600 transition">LBS</button>
+                  </div>
+                </div>
+                <input type="number" id="calc-weight" value="5.0" min="0.1" max="500" step="0.1" oninput="calculateRates()" class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3.5 py-2.5 text-sm font-mono font-bold text-slate-900 focus:border-brand-orange focus:outline-none" />
+              </div>
+
+              <!-- Declared Value for Insurance -->
+              <div>
+                <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">Declared Value (USD)</label>
+                <div class="relative">
+                  <span class="absolute left-3.5 top-2.5 text-slate-400 font-mono text-sm">$</span>
+                  <input type="number" id="calc-value" value="250" min="0" max="50000" step="10" oninput="calculateRates()" class="w-full rounded-xl border border-slate-300 bg-slate-50 pl-8 pr-3.5 py-2.5 text-sm font-mono font-bold text-slate-900 focus:border-brand-orange focus:outline-none" />
+                </div>
+              </div>
+            </div>
+
+            <!-- Dimensions L x W x H (cm) -->
+            <div>
+              <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">Dimensions (Length × Width × Height in cm)</label>
+              <div class="grid grid-cols-3 gap-3">
+                <div class="relative">
+                  <input type="number" id="calc-len" value="38" min="1" max="300" oninput="calculateRates()" class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3 py-2 text-sm font-mono font-semibold text-slate-900 focus:border-brand-orange focus:outline-none" />
+                  <span class="text-[10px] text-slate-400 absolute right-2.5 top-2.5">L cm</span>
+                </div>
+                <div class="relative">
+                  <input type="number" id="calc-wid" value="28" min="1" max="300" oninput="calculateRates()" class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3 py-2 text-sm font-mono font-semibold text-slate-900 focus:border-brand-orange focus:outline-none" />
+                  <span class="text-[10px] text-slate-400 absolute right-2.5 top-2.5">W cm</span>
+                </div>
+                <div class="relative">
+                  <input type="number" id="calc-hei" value="15" min="1" max="300" oninput="calculateRates()" class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3 py-2 text-sm font-mono font-semibold text-slate-900 focus:border-brand-orange focus:outline-none" />
+                  <span class="text-[10px] text-slate-400 absolute right-2.5 top-2.5">H cm</span>
+                </div>
+              </div>
+              <p id="volumetric-note" class="text-[11px] text-slate-500 mt-1.5 font-mono">
+                Billable Weight: 5.00 kg (Actual: 5.00 kg | Volumetric: 3.19 kg)
+              </p>
+            </div>
+          </form>
+        </div>
+
+        <!-- Live Calculated Service Tiers (Right 6 Cols) -->
+        <div class="lg:col-span-6 space-y-4">
+          <div class="flex items-center justify-between text-xs text-slate-500 px-1">
+            <span id="lane-distance-badge" class="font-mono font-semibold text-navy-900">Lane Distance: ~7,640 km (Transatlantic Zone 4)</span>
+            <span>All duties & fuel surcharges itemized</span>
+          </div>
+
+          <div id="rates-results-container" class="space-y-4">
+            <!-- Dynamically populated 3 rate tier cards -->
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PACKAGING SUPPLIES & WAYBILL CATALOG SECTION -->
+  <section id="packaging-section" class="py-16 bg-white">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-10">
+        <div>
+          <span class="text-xs font-bold uppercase tracking-wider text-brand-orange">Engineered Transit Protection</span>
+          <h2 class="text-3xl font-extrabold text-navy-900 mt-1">Official AeroSwift Packaging & Supplies</h2>
+          <p class="text-slate-600 text-sm mt-2 max-w-2xl">
+            Crush-tested double-wall corrugated boxes, thermal bio-shippers, and tamper-evident express mailers. Select any packaging to auto-fill dimensions into the rate calculator.
+          </p>
+        </div>
+        <button onclick="openWaybillModal()" class="self-start md:self-auto bg-navy-900 hover:bg-navy-800 text-white text-sm font-semibold px-5 py-3 rounded-xl transition flex items-center gap-2 shadow">
+          <i data-lucide="printer" class="w-4 h-4 text-brand-orange"></i>
+          Generate Thermal Waybill Label
+        </button>
+      </div>
+
+      <!-- Packaging Cards Grid -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+        <!-- Card 1: Padded Envelope -->
+        <div class="group rounded-2xl border border-slate-200 bg-slate-50/70 hover:bg-white hover:shadow-xl hover:border-brand-orange/40 transition p-5 flex flex-col justify-between">
+          <div>
+            <div class="h-36 rounded-xl bg-gradient-to-br from-navy-900 to-navy-800 flex items-center justify-center mb-4 relative overflow-hidden">
+              <!-- Isometric SVG Illustration -->
+              <svg viewBox="0 0 160 110" class="w-36 h-24 drop-shadow-lg group-hover:scale-105 transition">
+                <polygon points="30,30 120,20 135,80 45,90" fill="#f8fafc" stroke="#cbd5e1" stroke-width="2"/>
+                <polygon points="30,30 120,20 80,55" fill="#e2e8f0" stroke="#94a3b8" stroke-width="1.5"/>
+                <rect x="52" y="62" width="52" height="10" rx="2" transform="rotate(-6 52 62)" fill="#ff5a1f"/>
+              </svg>
+              <span class="absolute top-2.5 right-2.5 bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 text-[10px] font-bold px-2 py-0.5 rounded-full">FREE WITH EXPRESS</span>
+            </div>
+            <h3 class="font-bold text-navy-900 text-base">Tyvek Padded Express Mailer</h3>
+            <p class="text-xs text-slate-500 mt-1">Waterproof, tear-resistant bubble-lined mailer for legal documents & electronics.</p>
+          </div>
+          <div class="mt-4 pt-4 border-t border-slate-200">
+            <div class="flex justify-between text-xs font-mono text-slate-600 mb-3">
+              <span>33 × 24 × 2 cm</span>
+              <span>Max: 0.5 kg</span>
+            </div>
+            <button onclick="selectSupplyPreset('AeroSwift Padded Envelope', 33, 24, 2, 0.5)" class="w-full py-2 rounded-xl bg-white border border-slate-300 hover:border-brand-orange hover:text-brand-orange text-xs font-bold text-navy-900 transition">
+              Use in Rate Calculator →
+            </button>
+          </div>
+        </div>
+
+        <!-- Card 2: Medium Express Box -->
+        <div class="group rounded-2xl border border-slate-200 bg-slate-50/70 hover:bg-white hover:shadow-xl hover:border-brand-orange/40 transition p-5 flex flex-col justify-between">
+          <div>
+            <div class="h-36 rounded-xl bg-gradient-to-br from-navy-900 to-navy-800 flex items-center justify-center mb-4 relative overflow-hidden">
+              <!-- Isometric 3D Box SVG -->
+              <svg viewBox="0 0 160 110" class="w-36 h-24 drop-shadow-lg group-hover:scale-105 transition">
+                <!-- Top -->
+                <polygon points="80,18 130,38 80,58 30,38" fill="#fbbf24" />
+                <!-- Left -->
+                <polygon points="30,38 80,58 80,96 30,76" fill="#d97706" />
+                <!-- Right -->
+                <polygon points="80,58 130,38 130,76 80,96" fill="#b45309" />
+                <!-- Tape Strip -->
+                <polygon points="55,28 105,48 98,51 48,31" fill="#ff5a1f" />
+              </svg>
+              <span class="absolute top-2.5 right-2.5 bg-white/10 text-white text-[10px] font-mono px-2 py-0.5 rounded-full">$2.50 / unit</span>
+            </div>
+            <h3 class="font-bold text-navy-900 text-base">Medium Double-Wall Box</h3>
+            <p class="text-xs text-slate-500 mt-1">200-lb burst-strength corrugated kraft box ideal for e-commerce & apparel.</p>
+          </div>
+          <div class="mt-4 pt-4 border-t border-slate-200">
+            <div class="flex justify-between text-xs font-mono text-slate-600 mb-3">
+              <span>38 × 28 × 15 cm</span>
+              <span>Max: 10 kg</span>
+            </div>
+            <button onclick="selectSupplyPreset('Medium Courier Box', 38, 28, 15, 5.0)" class="w-full py-2 rounded-xl bg-white border border-slate-300 hover:border-brand-orange hover:text-brand-orange text-xs font-bold text-navy-900 transition">
+              Use in Rate Calculator →
+            </button>
+          </div>
+        </div>
+
+        <!-- Card 3: Cold-Chain Bio-Box -->
+        <div class="group rounded-2xl border border-slate-200 bg-slate-50/70 hover:bg-white hover:shadow-xl hover:border-brand-orange/40 transition p-5 flex flex-col justify-between">
+          <div>
+            <div class="h-36 rounded-xl bg-gradient-to-br from-navy-900 to-navy-800 flex items-center justify-center mb-4 relative overflow-hidden">
+              <!-- Isometric Thermal Cooler SVG -->
+              <svg viewBox="0 0 160 110" class="w-36 h-24 drop-shadow-lg group-hover:scale-105 transition">
+                <polygon points="80,16 134,38 80,60 26,38" fill="#e0f2fe" />
+                <polygon points="26,38 80,60 80,96 26,74" fill="#7dd3fc" />
+                <polygon points="80,60 134,38 134,74 80,96" fill="#0284c7" />
+                <circle cx="107" cy="65" r="8" fill="#ffffff" />
+                <path d="M107,60 V70 M102,65 H112" stroke="#0284c7" stroke-width="2"/>
+              </svg>
+              <span class="absolute top-2.5 right-2.5 bg-sky-500/20 text-sky-300 border border-sky-400/30 text-[10px] font-mono px-2 py-0.5 rounded-full">2°C–8°C COLD CHAIN</span>
+            </div>
+            <h3 class="font-bold text-navy-900 text-base">TempSure Thermal Bio-Box</h3>
+            <p class="text-xs text-slate-500 mt-1">Vacuum-insulated pharmaceutical & biological shipper with 96-hour gel packs.</p>
+          </div>
+          <div class="mt-4 pt-4 border-t border-slate-200">
+            <div class="flex justify-between text-xs font-mono text-slate-600 mb-3">
+              <span>42 × 35 × 32 cm</span>
+              <span>Max: 15 kg</span>
+            </div>
+            <button onclick="selectSupplyPreset('Large Freight Crate', 42, 35, 32, 8.0)" class="w-full py-2 rounded-xl bg-white border border-slate-300 hover:border-brand-orange hover:text-brand-orange text-xs font-bold text-navy-900 transition">
+              Use in Rate Calculator →
+            </button>
+          </div>
+        </div>
+
+        <!-- Card 4: Heavy Freight Crate -->
+        <div class="group rounded-2xl border border-slate-200 bg-slate-50/70 hover:bg-white hover:shadow-xl hover:border-brand-orange/40 transition p-5 flex flex-col justify-between">
+          <div>
+            <div class="h-36 rounded-xl bg-gradient-to-br from-navy-900 to-navy-800 flex items-center justify-center mb-4 relative overflow-hidden">
+              <!-- Isometric Wooden Pallet Crate SVG -->
+              <svg viewBox="0 0 160 110" class="w-36 h-24 drop-shadow-lg group-hover:scale-105 transition">
+                <polygon points="80,14 138,36 80,58 22,36" fill="#fde68a" />
+                <polygon points="22,36 80,58 80,92 22,70" fill="#d97706" />
+                <polygon points="80,58 138,36 138,70 80,92" fill="#92400e" />
+                <!-- Pallet slats -->
+                <polygon points="22,74 80,96 138,74 138,80 80,102 22,80" fill="#451a03" />
+              </svg>
+              <span class="absolute top-2.5 right-2.5 bg-white/10 text-white text-[10px] font-mono px-2 py-0.5 rounded-full">$24.00 / crate</span>
+            </div>
+            <h3 class="font-bold text-navy-900 text-base">ISPM-15 Air Freight Crate</h3>
+            <p class="text-xs text-slate-500 mt-1">Heat-treated export timber crate with forklift skids for industrial hardware.</p>
+          </div>
+          <div class="mt-4 pt-4 border-t border-slate-200">
+            <div class="flex justify-between text-xs font-mono text-slate-600 mb-3">
+              <span>60 × 45 × 40 cm</span>
+              <span>Max: 75 kg</span>
+            </div>
+            <button onclick="selectSupplyPreset('Large Freight Crate', 60, 45, 40, 22.0)" class="w-full py-2 rounded-xl bg-white border border-slate-300 hover:border-brand-orange hover:text-brand-orange text-xs font-bold text-navy-900 transition">
+              Use in Rate Calculator →
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer class="bg-navy-950 text-slate-400 border-t border-white/10 py-12">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col md:flex-row items-center justify-between gap-6">
+      <div class="flex items-center gap-3">
+        <div class="w-9 h-9 rounded-xl bg-brand-orange flex items-center justify-center text-white">
+          <i data-lucide="plane" class="w-5 h-5 -rotate-12"></i>
+        </div>
+        <div>
+          <span class="text-white font-extrabold tracking-tight">AEROSWIFT GLOBAL LOGISTICS</span>
+          <p class="text-xs text-slate-500">Static Single-File Edition • Ready for GitHub Pages Deployment</p>
+        </div>
+      </div>
+      <div class="text-xs text-slate-500 text-center md:text-right">
+        <p>© 2026 AeroSwift Express Corp. All international waybills & telemetry simulated for demonstration.</p>
+      </div>
+    </div>
+  </footer>
+
+  <!-- PRINTABLE THERMAL WAYBILL / SHIPPING LABEL MODAL -->
+  <div id="waybill-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-navy-950/80 backdrop-blur-sm p-4">
+    <div class="bg-white rounded-2xl max-w-lg w-full shadow-2xl overflow-hidden border border-slate-300">
+      <!-- Modal Header -->
+      <div class="bg-navy-900 text-white px-5 py-3.5 flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <i data-lucide="tag" class="w-4 h-4 text-brand-orange"></i>
+          <span class="font-bold text-sm">4" × 6" Thermal Air Waybill Preview</span>
+        </div>
+        <button onclick="closeWaybillModal()" class="text-slate-400 hover:text-white transition">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <!-- Printable Thermal Label Body -->
+      <div id="printable-waybill" class="p-6 bg-white text-black font-mono text-xs">
+        <div class="border-2 border-black p-4 space-y-3">
+          <!-- Top Carrier Row -->
+          <div class="flex items-center justify-between border-b-2 border-black pb-2">
+            <div>
+              <span class="text-xl font-black tracking-tighter font-sans">AEROSWIFT</span>
+              <span class="block text-[10px] font-bold">INTERNATIONAL AIR EXPRESS</span>
+            </div>
+            <div class="text-right">
+              <span class="inline-block bg-black text-white font-bold px-2 py-0.5 text-sm" id="wb-iata">OTP</span>
+              <span class="block text-[10px] mt-0.5" id="wb-weight">WT: 4.8 KG</span>
+            </div>
+          </div>
+
+          <!-- From / To Addresses -->
+          <div class="grid grid-cols-2 gap-3 border-b border-black pb-3 text-[11px]">
+            <div>
+              <span class="font-bold underline block">FROM (SHIPPER):</span>
+              <p id="wb-origin-name" class="font-bold mt-0.5">New York, NY, USA</p>
+              <p id="wb-origin-hub">JFK Cargo Terminal 4</p>
+            </div>
+            <div>
+              <span class="font-bold underline block">TO (CONSIGNEE):</span>
+              <p id="wb-dest-name" class="font-bold mt-0.5">Bucharest, Romania</p>
+              <p id="wb-dest-hub">Otopeni Express Hub</p>
+            </div>
+          </div>
+
+          <!-- Service Tier Banner -->
+          <div class="bg-black text-white px-3 py-1.5 flex items-center justify-between font-bold">
+            <span id="wb-service">PRIORITY EXPRESS</span>
+            <span id="wb-dims">38×28×15 CM</span>
+          </div>
+
+          <!-- Crisp Vector Barcode & QR Code -->
+          <div class="pt-2 flex items-center justify-between gap-4">
+            <div class="flex-1">
+              <!-- High-contrast SVG Barcode -->
+              <svg viewBox="0 0 220 55" class="w-full h-14">
+                <g fill="#000000">
+                  <rect x="4" y="2" width="3" height="48"/><rect x="10" y="2" width="1" height="48"/><rect x="14" y="2" width="4" height="48"/>
+                  <rect x="22" y="2" width="2" height="48"/><rect x="27" y="2" width="1" height="48"/><rect x="32" y="2" width="5" height="48"/>
+                  <rect x="40" y="2" width="2" height="48"/><rect x="45" y="2" width="3" height="48"/><rect x="52" y="2" width="1" height="48"/>
+                  <rect x="56" y="2" width="4" height="48"/><rect x="64" y="2" width="2" height="48"/><rect x="69" y="2" width="2" height="48"/>
+                  <rect x="75" y="2" width="5" height="48"/><rect x="83" y="2" width="1" height="48"/><rect x="88" y="2" width="3" height="48"/>
+                  <rect x="94" y="2" width="2" height="48"/><rect x="100" y="2" width="4" height="48"/><rect x="108" y="2" width="1" height="48"/>
+                  <rect x="112" y="2" width="3" height="48"/><rect x="119" y="2" width="2" height="48"/><rect x="125" y="2" width="5" height="48"/>
+                  <rect x="133" y="2" width="1" height="48"/><rect x="138" y="2" width="3" height="48"/><rect x="145" y="2" width="2" height="48"/>
+                  <rect x="150" y="2" width="4" height="48"/><rect x="158" y="2" width="1" height="48"/><rect x="163" y="2" width="3" height="48"/>
+                  <rect x="170" y="2" width="2" height="48"/><rect x="176" y="2" width="4" height="48"/><rect x="184" y="2" width="2" height="48"/>
+                  <rect x="190" y="2" width="1" height="48"/><rect x="195" y="2" width="4" height="48"/><rect x="203" y="2" width="2" height="48"/>
+                  <rect x="209" y="2" width="4" height="48"/>
+                </g>
+              </svg>
+              <div id="wb-tracking" class="text-center font-bold tracking-widest text-sm mt-1">ASW-884920-NYRO</div>
+            </div>
+
+            <!-- Vector QR Matrix -->
+            <div class="w-16 h-16 border border-black p-1 shrink-0">
+              <svg viewBox="0 0 21 21" class="w-full h-full fill-black">
+                <path d="M0,0 h7 v7 h-7 z M1,1 v5 h5 v-5 z M2,2 h3 v3 h-3 z M14,0 h7 v7 h-7 z M15,1 v5 h5 v-5 z M16,2 h3 v3 h-3 z M0,14 h7 v7 h-7 z M1,15 v5 h5 v-5 z M2,16 h3 v3 h-3 z M9,2 h2 v2 h-2 z M8,6 h3 v2 h-3 z M10,10 h4 v4 h-4 z M15,10 h3 v2 h-3 z M9,16 h2 v3 h-2 z M14,15 h5 v2 h-5 z M17,18 h3 v3 h-3 z"/>
+              </svg>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Modal Footer Actions -->
+      <div class="px-5 py-3.5 bg-slate-50 border-t border-slate-200 flex items-center justify-end gap-3">
+        <button onclick="closeWaybillModal()" class="px-4 py-2 rounded-xl text-xs font-bold text-slate-600 hover:bg-slate-200 transition">Close</button>
+        <button onclick="window.print()" class="px-5 py-2 rounded-xl bg-brand-orange hover:bg-brand-darkOrange text-white text-xs font-bold flex items-center gap-1.5 shadow">
+          <i data-lucide="printer" class="w-4 h-4"></i> Print Waybill
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- APPLICATION LOGIC (Self-Contained JavaScript) -->
+  <script>
+    // =========================================================================
+    // 1. GLOBAL HUB DATABASE (SVG Map Coordinates + Real Latitude/Longitude)
+    // =========================================================================
+    const HUBS = {
+      NYC: { code: 'JFK', iata: 'NYC', city: 'New York, USA', facility: 'JFK International Air Hub', x: 255, y: 152, lat: 40.6413, lon: -73.7781, zone: 1 },
+      BUH: { code: 'OTP', iata: 'BUH', city: 'Bucharest, Romania', facility: 'Henri Coandă Otopeni Hub', x: 568, y: 145, lat: 44.5711, lon: 26.0850, zone: 4 },
+      LON: { code: 'LHR', iata: 'LON', city: 'London, UK', facility: 'Heathrow World Cargo Centre', x: 472, y: 122, lat: 51.4700, lon: -0.4543, zone: 2 },
+      FRA: { code: 'FRA', iata: 'FRA', city: 'Frankfurt, Germany', facility: 'Frankfurt Rhein-Main SuperHub', x: 505, y: 132, lat: 50.0379, lon: 8.5622, zone: 2 },
+      TYO: { code: 'NRT', iata: 'TYO', city: 'Tokyo, Japan', facility: 'Narita International Air Hub', x: 886, y: 170, lat: 35.7720, lon: 140.3929, zone: 5 },
+      LOS: { code: 'LOS', iata: 'LOS', city: 'Lagos, Nigeria', facility: 'Murtala Muhammed Cargo Hub', x: 492, y: 265, lat: 6.5774, lon: 3.3212, zone: 3 },
+      DXB: { code: 'DXB', iata: 'DXB', city: 'Dubai, UAE', facility: 'Dubai World Central Logistics', x: 632, y: 205, lat: 25.2532, lon: 55.3657, zone: 4 },
+      SYD: { code: 'SYD', iata: 'SYD', city: 'Sydney, Australia', facility: 'Kingsford Smith Freight Hub', x: 892, y: 405, lat: -33.9399, lon: 151.1753, zone: 6 },
+      SAO: { code: 'GRU', iata: 'SAO', city: 'São Paulo, Brazil', facility: 'Guarulhos International Hub', x: 325, y: 388, lat: -23.4356, lon: -46.4731, zone: 3 }
+    };
+
+    // =========================================================================
+    // 2. PRE-POPULATED SAMPLE SHIPMENTS & LOCALSTORAGE PERSISTENCE
+    // =========================================================================
+    const STORAGE_KEY = 'aeroswift_shipments_v1';
+
+    const DEFAULT_SHIPMENTS = {
+      'ASW-884920-NYRO': {
+        id: 'ASW-884920-NYRO',
+        originKey: 'NYC',
+        hubKey: 'FRA',
+        destKey: 'BUH',
+        service: 'International Priority Express',
+        status: 'In Transit — Airborne',
+        progress: 68,
+        eta: 'Tomorrow by 14:30',
+        weight: '4.8 kg',
+        dimensions: '38 × 28 × 15 cm',
+        packaging: 'Medium Courier Box',
+        aircraft: 'B777-200F Cargo',
+        scans: [
+          { time: 'Dec 14 • 09:42 UTC', title: 'Departed European Air Transit Hub', loc: 'Frankfurt (FRA), Germany', desc: 'Loaded onto connecting AeroSwift Flight AS-409 bound for Bucharest.', done: true },
+          { time: 'Dec 14 • 05:15 UTC', title: 'Customs Electronic Pre-Clearance Approved', loc: 'Bucharest Customs (OTP), Romania', desc: 'EU Commercial Invoice & HS Tariff verified automatically.', done: true },
+          { time: 'Dec 13 • 22:10 EST', title: 'Departed Origin International Gateway', loc: 'New York JFK Hub, USA', desc: 'Transatlantic main-deck airlift initiated.', done: true },
+          { time: 'Dec 13 • 16:45 EST', title: 'Picked Up by AeroSwift Courier', loc: 'Manhattan, New York, USA', desc: 'Origin biometric scan & weight verification completed.', done: true },
+          { time: 'Dec 13 • 11:20 EST', title: 'Shipment Information Sent to AeroSwift', loc: 'New York, NY, USA', desc: 'Electronic air waybill generated by shipper.', done: true }
+        ]
+      },
+      'ASW-310492-LNTK': {
+        id: 'ASW-310492-LNTK',
+        originKey: 'LON',
+        hubKey: 'DXB',
+        destKey: 'TYO',
+        service: 'AeroSwift First Overnight',
+        status: 'Approaching Destination Hub',
+        progress: 84,
+        eta: 'Today by 18:15 JST',
+        weight: '2.1 kg',
+        dimensions: '31 × 23 × 10 cm',
+        packaging: 'Small Express Box',
+        aircraft: 'B747-8F Freighter',
+        scans: [
+          { time: 'Dec 14 • 08:10 UTC', title: 'In-Flight Descent Sector — East Asia', loc: 'Over Pacific Approach, Japan', desc: 'On schedule for Narita International Priority Unload.', done: true },
+          { time: 'Dec 13 • 23:40 GST', title: 'Departed Middle East Refueling SuperHub', loc: 'Dubai (DXB), UAE', desc: 'Express container transferred in 42 minutes.', done: true },
+          { time: 'Dec 13 • 13:05 GMT', title: 'Departed Heathrow World Cargo Centre', loc: 'London (LHR), United Kingdom', desc: 'Cleared UK Export Control.', done: true },
+          { time: 'Dec 13 • 09:30 GMT', title: 'Waybill Created & Collected', loc: 'Canary Wharf, London, UK', desc: 'Priority diplomatic/commercial pouch sealed.', done: true }
+        ]
+      },
+      'ASW-559102-LGSN': {
+        id: 'ASW-559102-LGSN',
+        originKey: 'LOS',
+        hubKey: 'LON',
+        destKey: 'NYC',
+        service: 'Global Economy Freight',
+        status: 'In Transit — Atlantic Crossing',
+        progress: 45,
+        eta: 'Dec 16 by 17:00 EST',
+        weight: '18.5 kg',
+        dimensions: '60 × 45 × 40 cm',
+        packaging: 'Large Freight Crate',
+        aircraft: 'A330-200F Cargo',
+        scans: [
+          { time: 'Dec 14 • 07:30 GMT', title: 'Processed Through Consolidation Hub', loc: 'London Heathrow (LHR), UK', desc: 'Palletized onto North America bound cargo flight.', done: true },
+          { time: 'Dec 13 • 21:50 WAT', title: 'Departed West Africa Air Gateway', loc: 'Lagos (LOS), Nigeria', desc: 'Export inspection & security screening passed.', done: true },
+          { time: 'Dec 13 • 14:15 WAT', title: 'Collected at Victoria Island Facility', loc: 'Lagos, Nigeria', desc: 'ISPM-15 crate dimensions & gross weight logged.', done: true }
+        ]
+      }
+    };
+
+    let shipments = {};
+    let activeTrackingId = 'ASW-884920-NYRO';
+    let currentProgress = 68;
+    let isPlaying = true;
+    let animationFrameId = null;
+    let lastTimestamp = 0;
+    let currentWeightUnit = 'kg';
+
+    // =========================================================================
+    // 3. INITIALIZATION & STORAGE HELPERS
+    // =========================================================================
+    function loadShipments() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) {
+          shipments = JSON.parse(saved);
+        } else {
+          shipments = JSON.parse(JSON.stringify(DEFAULT_SHIPMENTS));
+          saveShipments();
+        }
+      } catch (e) {
+        shipments = JSON.parse(JSON.stringify(DEFAULT_SHIPMENTS));
+      }
+    }
+
+    function saveShipments() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(shipments));
+      } catch (e) {
+        console.warn('LocalStorage unavailable:', e);
+      }
+    }
+
+    function resetDemoData() {
+      localStorage.removeItem(STORAGE_KEY);
+      loadShipments();
+      renderSamplePills();
+      selectShipment('ASW-884920-NYRO');
+      showToast('Demo tracking database restored to defaults.', 'info');
+    }
+
+    function showToast(message, type = 'success') {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+      const borderClass = type === 'error' ? 'border-red-500 bg-navy-950 text-red-200' : 'border-brand-orange bg-navy-950 text-white';
+      toast.className = `pointer-events-auto flex items-center gap-2.5 px-4 py-3 rounded-xl border ${borderClass} shadow-2xl text-xs font-medium transition-all duration-300 transform translate-y-2 opacity-0`;
+      toast.innerHTML = `
+        <span class="w-2 h-2 rounded-full ${type === 'error' ? 'bg-red-500' : 'bg-brand-orange'}"></span>
+        <span>${message}</span>
+      `;
+      container.appendChild(toast);
+      requestAnimationFrame(() => {
+        toast.classList.remove('translate-y-2', 'opacity-0');
+      });
+      setTimeout(() => {
+        toast.classList.add('opacity-0', 'translate-y-2');
+        setTimeout(() => toast.remove(), 300);
+      }, 3600);
+    }
+
+    // =========================================================================
+    // 4. TRACKER & QUADRATIC BEZIER ROUTE ANIMATION ENGINE
+    // =========================================================================
+    function renderSamplePills() {
+      const container = document.getElementById('sample-pills-container');
+      container.innerHTML = '';
+      Object.values(shipments).forEach(s => {
+        const orig = HUBS[s.originKey];
+        const dest = HUBS[s.destKey];
+        const isActive = s.id === activeTrackingId;
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.onclick = () => selectShipment(s.id);
+        btn.className = isActive
+          ? 'px-2.5 py-1 rounded-lg font-mono font-semibold bg-brand-orange text-white shadow transition'
+          : 'px-2.5 py-1 rounded-lg font-mono bg-white/10 hover:bg-white/20 text-slate-200 border border-white/10 transition';
+        btn.textContent = `${s.id} (${orig.iata}→${dest.iata})`;
+        container.appendChild(btn);
+      });
+    }
+
+    function selectShipment(id) {
+      const cleanId = id.trim().toUpperCase();
+      const shipment = shipments[cleanId];
+      if (!shipment) {
+        showToast(`Tracking ID "${cleanId}" not found. Try a sample waybill or book a shipment below!`, 'error');
+        return;
+      }
+
+      activeTrackingId = cleanId;
+      currentProgress = shipment.progress;
+      document.getElementById('tracking-input').value = cleanId;
+      document.getElementById('progress-slider').value = currentProgress;
+
+      const orig = HUBS[shipment.originKey];
+      const hub = HUBS[shipment.hubKey];
+      const dest = HUBS[shipment.destKey];
+
+      // Update Header & Summary Details
+      document.getElementById('view-tracking-id').textContent = shipment.id;
+      document.getElementById('view-status-badge').textContent = shipment.status;
+      document.getElementById('view-route-label').textContent = `${orig.city} (${orig.code}) → ${hub ? hub.city + ' (' + hub.code + ') → ' : ''}${dest.city} (${dest.code})`;
+      document.getElementById('view-eta').textContent = shipment.eta;
+      document.getElementById('view-service').querySelector('span').textContent = shipment.service;
+      document.getElementById('view-weight').textContent = `1 pc • ${shipment.weight}`;
+      document.getElementById('view-origin-city').textContent = orig.city;
+      document.getElementById('view-origin-facility').textContent = orig.facility;
+      document.getElementById('view-dest-city').textContent = dest.city;
+      document.getElementById('view-dest-facility').textContent = dest.facility;
+      document.getElementById('view-dimensions').textContent = shipment.dimensions;
+      document.getElementById('view-packaging-type').textContent = shipment.packaging;
+
+      // Render Timeline Scans
+      const timeline = document.getElementById('timeline-container');
+      timeline.innerHTML = shipment.scans.map((scan, idx) => `
+        <div class="relative">
+          <span class="absolute -left-[31px] top-1 w-3.5 h-3.5 rounded-full border-2 border-white ${idx === 0 ? 'bg-brand-orange ring-4 ring-brand-orange/20' : 'bg-navy-800'}"></span>
+          <div class="flex flex-wrap items-center justify-between gap-1">
+            <h4 class="text-xs font-bold ${idx === 0 ? 'text-navy-900' : 'text-slate-700'}">${scan.title}</h4>
+            <span class="text-[10px] font-mono text-slate-400">${scan.time}</span>
+          </div>
+          <p class="text-[11px] font-semibold text-brand-orange mt-0.5">${scan.loc}</p>
+          <p class="text-xs text-slate-500 mt-0.5 leading-relaxed">${scan.desc}</p>
+        </div>
+      `).join('');
+
+      // Position SVG Map Pins & Route Curves
+      setupMapGeometry(orig, hub, dest);
+      updateVehiclePosition(currentProgress);
+      renderSamplePills();
+      syncWaybillModal(shipment, orig, dest);
+    }
+
+    // Store curve control points for smooth interpolation
+    let routeCurve = { p0: {x:0, y:0}, p1: {x:0, y:0}, p2: {x:0, y:0} };
+
+    function setupMapGeometry(orig, hub, dest) {
+      // Calculate arched great-circle-like Bezier control point
+      const midX = hub ? hub.x : (orig.x + dest.x) / 2;
+      const dist = Math.hypot(dest.x - orig.x, dest.y - orig.y);
+      const archLift = Math.min(95, dist * 0.24);
+      const midY = (hub ? hub.y : (orig.y + dest.y) / 2) - archLift;
+
+      routeCurve = {
+        p0: { x: orig.x, y: orig.y },
+        p1: { x: midX, y: Math.max(25, midY) },
+        p2: { x: dest.x, y: dest.y }
+      };
+
+      const dStr = `M ${routeCurve.p0.x},${routeCurve.p0.y} Q ${routeCurve.p1.x},${routeCurve.p1.y} ${routeCurve.p2.x},${routeCurve.p2.y}`;
+      document.getElementById('full-route-path').setAttribute('d', dStr);
+      document.getElementById('completed-route-path').setAttribute('d', dStr);
+
+      // Position Origin Marker
+      document.getElementById('origin-dot').setAttribute('cx', orig.x);
+      document.getElementById('origin-dot').setAttribute('cy', orig.y);
+      document.getElementById('origin-bg').setAttribute('x', orig.x - 38);
+      document.getElementById('origin-bg').setAttribute('y', orig.y + 10);
+      document.getElementById('origin-label').setAttribute('x', orig.x);
+      document.getElementById('origin-label').setAttribute('y', orig.y + 23);
+      document.getElementById('origin-label').textContent = `${orig.iata} (${orig.code})`;
+
+      // Position Destination Marker
+      document.getElementById('dest-dot').setAttribute('cx', dest.x);
+      document.getElementById('dest-dot').setAttribute('cy', dest.y);
+      document.getElementById('dest-bg').setAttribute('x', dest.x - 42);
+      document.getElementById('dest-bg').setAttribute('y', dest.y + 10);
+      document.getElementById('dest-label').setAttribute('x', dest.x);
+      document.getElementById('dest-label').setAttribute('y', dest.y + 23);
+      document.getElementById('dest-label').textContent = `${dest.iata} (${dest.code})`;
+
+      // Position Transit Hub Marker (at t = 0.5 of quadratic Bezier)
+      const hubMarker = document.getElementById('hub-marker');
+      if (hub) {
+        hubMarker.style.opacity = '1';
+        const hx = 0.25 * routeCurve.p0.x + 0.5 * routeCurve.p1.x + 0.25 * routeCurve.p2.x;
+        const hy = 0.25 * routeCurve.p0.y + 0.5 * routeCurve.p1.y + 0.25 * routeCurve.p2.y;
+        document.getElementById('hub-dot').setAttribute('cx', hx);
+        document.getElementById('hub-dot').setAttribute('cy', hy);
+        document.getElementById('hub-label').setAttribute('x', hx);
+        document.getElementById('hub-label').setAttribute('y', hy);
+        document.getElementById('hub-label').textContent = `HUB: ${hub.code}`;
+      } else {
+        hubMarker.style.opacity = '0';
+      }
+    }
+
+    function updateVehiclePosition(pct) {
+      const t = Math.max(0, Math.min(1, pct / 100));
+      const { p0, p1, p2 } = routeCurve;
+
+      // Quadratic Bezier Point B(t)
+      const x = (1 - t) * (1 - t) * p0.x + 2 * (1 - t) * t * p1.x + t * t * p2.x;
+      const y = (1 - t) * (1 - t) * p0.y + 2 * (1 - t) * t * p1.y + t * t * p2.y;
+
+      // Derivative B'(t) for aircraft heading angle
+      const dx = 2 * (1 - t) * (p1.x - p0.x) + 2 * t * (p2.x - p1.x);
+      const dy = 2 * (1 - t) * (p1.y - p0.y) + 2 * t * (p2.y - p1.y);
+      const angleDeg = Math.atan2(dy, dx) * (180 / Math.PI);
+
+      const vehicle = document.getElementById('courier-vehicle');
+      vehicle.setAttribute('transform', `translate(${x.toFixed(2)}, ${y.toFixed(2)})`);
+      document.getElementById('vehicle-rotator').setAttribute('transform', `rotate(${angleDeg.toFixed(1)})`);
+
+      // Clip completed path stroke dasharray to match exact progress
+      const pathEl = document.getElementById('completed-route-path');
+      const totalLen = pathEl.getTotalLength() || 400;
+      pathEl.style.strokeDasharray = `${totalLen * t} ${totalLen}`;
+
+      // Update Telemetry HUD
+      const shipment = shipments[activeTrackingId];
+      if (shipment) {
+        const orig = HUBS[shipment.originKey];
+        const dest = HUBS[shipment.destKey];
+        const curLat = orig.lat + (dest.lat - orig.lat) * t;
+        const curLon = orig.lon + (dest.lon - orig.lon) * t;
+        const latDir = curLat >= 0 ? 'N' : 'S';
+        const lonDir = curLon >= 0 ? 'E' : 'W';
+
+        document.getElementById('hud-coords').textContent = `${Math.abs(curLat).toFixed(4)}° ${latDir}, ${Math.abs(curLon).toFixed(4)}° ${lonDir}`;
+        document.getElementById('hud-percent').textContent = `${Math.round(pct)}%`;
+
+        if (pct >= 99.5) {
+          document.getElementById('hud-altitude').textContent = `0 ft • Delivered at Destination`;
+          document.getElementById('hud-speed').textContent = `0 km/h`;
+        } else if (pct > 90 || pct < 8) {
+          document.getElementById('hud-altitude').textContent = `Ground Courier Van • Local Hub`;
+          document.getElementById('hud-speed').textContent = `64 km/h`;
+        } else {
+          document.getElementById('hud-altitude').textContent = `37,000 ft • ${shipment.aircraft}`;
+          document.getElementById('hud-speed').textContent = `892 km/h`;
+        }
+      }
+    }
+
+    function animateRouteLoop(timestamp) {
+      if (!lastTimestamp) lastTimestamp = timestamp;
+      const delta = (timestamp - lastTimestamp) / 1000;
+      lastTimestamp = timestamp;
+
+      if (isPlaying) {
+        currentProgress += delta * 4.5; // Smooth progression speed
+        if (currentProgress > 100) {
+          currentProgress = 0; // Loop smoothly for continuous live demo visualization
+        }
+        document.getElementById('progress-slider').value = currentProgress;
+        updateVehiclePosition(currentProgress);
+      }
+      animationFrameId = requestAnimationFrame(animateRouteLoop);
+    }
+
+    function togglePlayback() {
+      isPlaying = !isPlaying;
+      const icon = document.getElementById('play-pause-icon');
+      icon.setAttribute('data-lucide', isPlaying ? 'pause' : 'play');
+      lucide.createIcons();
+    }
+
+    function replaySimulation() {
+      currentProgress = 0;
+      isPlaying = true;
+      document.getElementById('progress-slider').value = 0;
+      document.getElementById('play-pause-icon').setAttribute('data-lucide', 'pause');
+      lucide.createIcons();
+      updateVehiclePosition(0);
+    }
+
+    function scrubProgress(val) {
+      currentProgress = parseFloat(val);
+      updateVehiclePosition(currentProgress);
+    }
+
+    // =========================================================================
+    // 5. SHIPPING RATE CALCULATOR & INSTANT BOOKING ENGINE
+    // =========================================================================
+    function populateHubDropdowns() {
+      const originSel = document.getElementById('calc-origin');
+      const destSel = document.getElementById('calc-dest');
+      const optionsHtml = Object.entries(HUBS).map(([key, h]) =>
+        `<option value="${key}">${h.city} (${h.code})</option>`
+      ).join('');
+
+      originSel.innerHTML = optionsHtml;
+      destSel.innerHTML = optionsHtml;
+      originSel.value = 'NYC';
+      destSel.value = 'BUH';
+
+      originSel.addEventListener('change', calculateRates);
+      destSel.addEventListener('change', calculateRates);
+    }
+
+    function setWeightUnit(unit) {
+      if (unit === currentWeightUnit) return;
+      const weightInput = document.getElementById('calc-weight');
+      let val = parseFloat(weightInput.value) || 1;
+      if (unit === 'lbs') {
+        val = (val * 2.20462).toFixed(1);
+        document.getElementById('unit-lbs').className = 'px-2 py-0.5 rounded-md bg-navy-900 text-white transition';
+        document.getElementById('unit-kg').className = 'px-2 py-0.5 rounded-md text-slate-600 transition';
+      } else {
+        val = (val / 2.20462).toFixed(1);
+        document.getElementById('unit-kg').className = 'px-2 py-0.5 rounded-md bg-navy-900 text-white transition';
+        document.getElementById('unit-lbs').className = 'px-2 py-0.5 rounded-md text-slate-600 transition';
+      }
+      currentWeightUnit = unit;
+      weightInput.value = val;
+      calculateRates();
+    }
+
+    function applyPackagingPreset() {
+      const sel = document.getElementById('calc-packaging');
+      const opt = sel.options[sel.selectedIndex];
+      document.getElementById('calc-len').value = opt.dataset.l;
+      document.getElementById('calc-wid').value = opt.dataset.w;
+      document.getElementById('calc-hei').value = opt.dataset.h;
+      const baseKg = parseFloat(opt.dataset.wt);
+      document.getElementById('calc-weight').value = currentWeightUnit === 'kg' ? baseKg : (baseKg * 2.20462).toFixed(1);
+      calculateRates();
+    }
+
+    function selectSupplyPreset(packName, l, w, h, wtKg) {
+      document.getElementById('calc-packaging').value = packName;
+      document.getElementById('calc-len').value = l;
+      document.getElementById('calc-wid').value = w;
+      document.getElementById('calc-hei').value = h;
+      document.getElementById('calc-weight').value = currentWeightUnit === 'kg' ? wtKg : (wtKg * 2.20462).toFixed(1);
+      calculateRates();
+      document.getElementById('calculator-section').scrollIntoView({ behavior: 'smooth' });
+      showToast(`Applied ${packName} (${l}×${w}×${h} cm) to Rate Calculator.`);
+    }
+
+    // Haversine Great-Circle Distance in km
+    function getLaneDistanceKm(orig, dest) {
+      if (orig.code === dest.code) return 120; // Domestic metro
+      const R = 6371;
+      const dLat = (dest.lat - orig.lat) * Math.PI / 180;
+      const dLon = (dest.lon - orig.lon) * Math.PI / 180;
+      const a = Math.sin(dLat/2) * Math.sin(dLat/2) +
+                Math.cos(orig.lat * Math.PI / 180) * Math.cos(dest.lat * Math.PI / 180) *
+                Math.sin(dLon/2) * Math.sin(dLon/2);
+      const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+      return Math.round(R * c);
+    }
+
+    function calculateRates() {
+      const origKey = document.getElementById('calc-origin').value;
+      const destKey = document.getElementById('calc-dest').value;
+      const orig = HUBS[origKey];
+      const dest = HUBS[destKey];
+
+      let rawWeight = parseFloat(document.getElementById('calc-weight').value) || 1;
+      const actualKg = currentWeightUnit === 'kg' ? rawWeight : rawWeight / 2.20462;
+
+      const l = parseFloat(document.getElementById('calc-len').value) || 20;
+      const w = parseFloat(document.getElementById('calc-wid').value) || 20;
+      const h = parseFloat(document.getElementById('calc-hei').value) || 10;
+      const declaredVal = parseFloat(document.getElementById('calc-value').value) || 0;
+
+      // Standard IATA Volumetric Divisor (5000)
+      const volKg = (l * w * h) / 5000;
+      const billableKg = Math.max(0.5, actualKg, volKg);
+
+      document.getElementById('volumetric-note').textContent =
+        `Billable Weight: ${billableKg.toFixed(2)} kg (Actual: ${actualKg.toFixed(2)} kg | Volumetric: ${volKg.toFixed(2)} kg)`;
+
+      const distKm = getLaneDistanceKm(orig, dest);
+      const isInternational = origKey !== destKey;
+      const zoneFactor = isInternational ? 1 + (distKm / 4500) : 0.55;
+
+      document.getElementById('lane-distance-badge').textContent =
+        `Lane Distance: ~${distKm.toLocaleString()} km (${isInternational ? 'International Air Zone' : 'Domestic Express'})`;
+
+      const tiers = [
+        {
+          name: 'AeroSwift First Overnight',
+          transit: isInternational ? '1–2 Business Days • Next Flight Out' : 'Next Morning by 10:30 AM',
+          badge: 'FASTEST',
+          badgeColor: 'bg-brand-orange text-white',
+          multiplier: 1.85,
+          aircraft: 'B777-200F Priority'
+        },
+        {
+          name: 'International Priority Express',
+          transit: isInternational ? '2–4 Business Days • Customs Pre-Cleared' : '1–2 Business Days',
+          badge: 'MOST POPULAR',
+          badgeColor: 'bg-navy-900 text-amber-400',
+          multiplier: 1.25,
+          aircraft: 'B747-8F Express'
+        },
+        {
+          name: 'Global Economy Freight',
+          transit: isInternational ? '5–8 Business Days • Consolidated Air' : '3–5 Business Days',
+          badge: 'BEST VALUE',
+          badgeColor: 'bg-slate-200 text-slate-700',
+          multiplier: 0.82,
+          aircraft: 'A330-200F Cargo'
+        }
+      ];
+
+      const container = document.getElementById('rates-results-container');
+      container.innerHTML = tiers.map(tier => {
+        const baseRate = (24 + billableKg * 8.4 * zoneFactor) * tier.multiplier;
+        const fuelSurcharge = baseRate * 0.145; // 14.5% Fuel Index
+        const customsFee = isInternational ? 18.50 : 0;
+        const insuranceFee = declaredVal > 100 ? (declaredVal - 100) * 0.015 : 0;
+        const total = baseRate + fuelSurcharge + customsFee + insuranceFee;
+
+        return `
+          <div class="bg-white rounded-2xl border border-slate-200 hover:border-brand-orange/60 shadow-sm hover:shadow-lg transition p-5">
+            <div class="flex flex-wrap items-start justify-between gap-2 mb-3">
+              <div>
+                <div class="flex items-center gap-2">
+                  <h3 class="font-extrabold text-navy-900 text-base">${tier.name}</h3>
+                  <span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${tier.badgeColor}">${tier.badge}</span>
+                </div>
+                <p class="text-xs text-slate-500 mt-0.5 flex items-center gap-1.5">
+                  <i data-lucide="clock" class="w-3.5 h-3.5 text-brand-orange"></i>
+                  <span>${tier.transit}</span>
+                </p>
+              </div>
+              <div class="text-right">
+                <span class="text-2xl font-extrabold font-mono text-navy-900">$${total.toFixed(2)}</span>
+                <span class="block text-[10px] text-slate-400">USD Total</span>
+              </div>
+            </div>
+
+            <!-- Itemized Breakdown -->
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 bg-slate-50 rounded-xl p-2.5 text-[11px] font-mono text-slate-600 mb-4 border border-slate-100">
+              <div><span class="text-slate-400 block text-[9px]">BASE RATE</span>$${baseRate.toFixed(2)}</div>
+              <div><span class="text-slate-400 block text-[9px]">FUEL (14.5%)</span>$${fuelSurcharge.toFixed(2)}</div>
+              <div><span class="text-slate-400 block text-[9px]">CUSTOMS</span>$${customsFee.toFixed(2)}</div>
+              <div><span class="text-slate-400 block text-[9px]">INSURANCE</span>$${insuranceFee.toFixed(2)}</div>
+            </div>
+
+            <button
+              type="button"
+              onclick="bookShipment('${tier.name}', '${tier.transit}', '${tier.aircraft}', ${billableKg.toFixed(1)})"
+              class="w-full py-2.5 px-4 rounded-xl bg-navy-900 hover:bg-brand-orange text-white text-xs font-bold transition flex items-center justify-center gap-2 shadow"
+            >
+              <i data-lucide="package-check" class="w-4 h-4"></i>
+              <span>Book This Shipment & Track Live</span>
+            </button>
+          </div>
+        `;
+      }).join('');
+
+      lucide.createIcons();
+    }
+
+    function bookShipment(serviceName, transitLabel, aircraft, billableKg) {
+      const origKey = document.getElementById('calc-origin').value;
+      const destKey = document.getElementById('calc-dest').value;
+      const orig = HUBS[origKey];
+      const dest = HUBS[destKey];
+      const packaging = document.getElementById('calc-packaging').value;
+      const l = document.getElementById('calc-len').value;
+      const w = document.getElementById('calc-wid').value;
+      const h = document.getElementById('calc-hei').value;
+
+      // Pick an intermediate transit hub if long-haul
+      let hubKey = null;
+      if (origKey !== destKey) {
+        if (origKey !== 'FRA' && destKey !== 'FRA' && (origKey === 'NYC' || destKey === 'BUH')) hubKey = 'FRA';
+        else if (origKey !== 'DXB' && destKey !== 'DXB') hubKey = 'DXB';
+      }
+
+      const randNum = Math.floor(100000 + Math.random() * 900000);
+      const newId = `ASW-${randNum}-${orig.iata.slice(0,2)}${dest.iata.slice(0,2)}`;
+
+      const nowStr = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+
+      shipments[newId] = {
+        id: newId,
+        originKey: origKey,
+        hubKey: hubKey,
+        destKey: destKey,
+        service: serviceName,
+        status: 'Booked & Dispatched — Live',
+        progress: 14,
+        eta: transitLabel.split('•')[0].trim(),
+        weight: `${billableKg} kg`,
+        dimensions: `${l} × ${w} × ${h} cm`,
+        packaging: packaging,
+        aircraft: aircraft,
+        scans: [
+          {
+            time: `Today • ${nowStr}`,
+            title: 'Courier Dispatched & Airborne From Origin Gateway',
+            loc: `${orig.city} (${orig.code})`,
+            desc: `Express ${packaging} cleared departure security scan.`,
+            done: true
+          },
+          {
+            time: `Today • ${nowStr}`,
+            title: 'Waybill Booked & Electronic Manifest Verified',
+            loc: orig.facility,
+            desc: `Booked via AeroSwift Online Portal (${serviceName}).`,
+            done: true
+          }
+        ]
+      };
+
+      saveShipments();
+      selectShipment(newId);
+      isPlaying = true;
+      document.getElementById('play-pause-icon').setAttribute('data-lucide', 'pause');
+      lucide.createIcons();
+
+      document.getElementById('tracker-section').scrollIntoView({ behavior: 'smooth' });
+      showToast(`Shipment Booked! Tracking ID ${newId} loaded onto live map.`);
+    }
+
+    // =========================================================================
+    // 6. THERMAL WAYBILL MODAL CONTROLS
+    // =========================================================================
+    function syncWaybillModal(shipment, orig, dest) {
+      document.getElementById('wb-iata').textContent = dest.code;
+      document.getElementById('wb-weight').textContent = `WT: ${shipment.weight.toUpperCase()}`;
+      document.getElementById('wb-origin-name').textContent = orig.city;
+      document.getElementById('wb-origin-hub').textContent = orig.facility;
+      document.getElementById('wb-dest-name').textContent = dest.city;
+      document.getElementById('wb-dest-hub').textContent = dest.facility;
+      document.getElementById('wb-service').textContent = shipment.service.toUpperCase();
+      document.getElementById('wb-dims').textContent = shipment.dimensions.toUpperCase();
+      document.getElementById('wb-tracking').textContent = shipment.id;
+    }
+
+    function openWaybillModal() {
+      const modal = document.getElementById('waybill-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeWaybillModal() {
+      const modal = document.getElementById('waybill-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    // =========================================================================
+    // 7. BOOTSTRAP ON WINDOW LOAD
+    // =========================================================================
+    window.addEventListener('DOMContentLoaded', () => {
+      lucide.createIcons();
+      loadShipments();
+      populateHubDropdowns();
+      calculateRates();
+      selectShipment(activeTrackingId);
+
+      document.getElementById('tracking-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const val = document.getElementById('tracking-input').value;
+        selectShipment(val);
+      });
+
+      animationFrameId = requestAnimationFrame(animateRouteLoop);
+    });
+  </script>
+</body>
+</html>
